@@ -1,0 +1,79 @@
+import { Request, Response, NextFunction } from "express";
+import { verifyAccessToken } from "../utils/jwt";
+import { AppDataSource } from "../database";
+import { User } from "../models/user";
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        userId: string;
+        isSuperAdmin: boolean;
+      };
+    }
+  }
+}
+
+export const authenticate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const authorization = req.headers.authorization;
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "Authentication required",
+      });
+    }
+
+    const token = authorization.split(" ")[1];
+    const payload = verifyAccessToken(token);
+
+    if (payload.type !== "access") {
+      return res.status(401).json({
+        message: "Invalid access token",
+      });
+    }
+
+    const user = await AppDataSource.getRepository(User).findOne({
+      where: {
+        id: payload.userId,
+        is_active: true,
+        is_email_verified: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        message: "User not found or inactive",
+      });
+    }
+
+    req.user = {
+      userId: user.id,
+      isSuperAdmin: user.is_super_admin,
+    };
+
+    next();
+  } catch {
+    return res.status(401).json({
+      message: "Invalid or expired access token",
+    });
+  }
+};
+
+export const requireSuperAdmin = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (!req.user?.isSuperAdmin) {
+    return res.status(403).json({
+      message: "Super admin access required",
+    });
+  }
+
+  next();
+};

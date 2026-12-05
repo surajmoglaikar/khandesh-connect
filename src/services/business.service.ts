@@ -1,0 +1,155 @@
+import { AppDataSource } from "../database";
+import { randomUUID } from "crypto";
+import { User } from "../models/user";
+import { Business, BusinessStatus } from "../models/business";
+import { BusinessMembership, BusinessRole } from "../models/business-membership";
+
+export class BusinessService {
+
+  static async register(
+    userId: string,
+    data: {
+      name: string;
+      type: string;
+    }
+  ) {
+    return AppDataSource.transaction(async (manager) => {
+      const user = await manager.findOne(User, {
+        where: {
+          id: userId,
+          is_active: true,
+          is_email_verified: true,
+        },
+      });
+
+      if (!user) {
+        throw new Error("User not available");
+      }
+
+      const slug =
+        `${data.name.toLowerCase().trim()}-${randomUUID().slice(0, 8)}`
+          .replace(/[^a-z0-9-]/g, "-");
+
+      const business = manager.create(Business, {
+        name: data.name,
+        type: data.type,
+        slug,
+        status: BusinessStatus.PENDING,
+      });
+
+      await manager.save(business);
+
+      const membership = manager.create(BusinessMembership, {
+        user_id: userId,
+        business_id: business.id,
+        role: BusinessRole.OWNER,
+        is_active: true,
+      });
+
+      await manager.save(membership);
+
+      return {
+        message: "Business submitted for approval",
+        business,
+      };
+    });
+  }
+
+  static async getMyBusinesses(userId: string) {
+    return AppDataSource.getRepository(BusinessMembership)
+      .createQueryBuilder("membership")
+      .innerJoinAndSelect("membership.business", "business")
+      .where("membership.user_id = :userId", { userId })
+      .andWhere("membership.is_active = true")
+      .orderBy("membership.created_at", "DESC")
+      .getMany();
+  }
+
+  static async getBusiness(
+    businessId: string,
+    userId: string
+  ) {
+    const membership = await AppDataSource.getRepository(
+      BusinessMembership
+    ).findOne({
+      where: {
+        business_id: businessId,
+        user_id: userId,
+        is_active: true,
+      },
+      relations: {
+        business: true,
+      },
+    });
+
+    if (!membership) {
+      throw new Error("Business access denied");
+    }
+
+    return membership;
+  }
+
+  static async approve(
+    businessId: string,
+    adminId: string
+  ) {
+    const repo = AppDataSource.getRepository(Business);
+
+    const business = await repo.findOne({
+      where: { id: businessId },
+    });
+
+    if (!business) {
+      throw new Error("Business not found");
+    }
+
+    if (business.status !== BusinessStatus.PENDING) {
+      throw new Error("Business is not pending approval");
+    }
+
+    business.status = BusinessStatus.APPROVED;
+    business.approved_by = adminId;
+    business.approved_at = new Date();
+
+    await repo.save(business);
+
+    return {
+      message: "Business approved successfully",
+      business,
+    };
+  }
+
+  static async reject(businessId: string) {
+    const repo = AppDataSource.getRepository(Business);
+
+    const business = await repo.findOne({
+      where: {
+        id: businessId,
+        status: BusinessStatus.PENDING,
+      },
+    });
+
+    if (!business) {
+      throw new Error("Pending business not found");
+    }
+
+    business.status = BusinessStatus.REJECTED;
+
+    await repo.save(business);
+
+    return {
+      message: "Business rejected successfully",
+    };
+  }
+
+  static async getPendingBusinesses() {
+    return AppDataSource.getRepository(Business).find({
+      where: {
+        status: BusinessStatus.PENDING,
+      },
+      order: {
+        created_at: "ASC",
+      },
+    });
+  }
+}

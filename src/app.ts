@@ -1,0 +1,65 @@
+
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./utils/swagger";
+
+import { env } from "./config/env";
+import { notFoundMiddleware } from "./middlewares/not-found.middleware";
+import { errorMiddleware } from "./middlewares/error.middleware";
+import  authRoutes  from "./routes/auth.routes"
+import  businessRoutes  from "./routes/business.routes"
+const app = express();
+
+const allowedOrigins = (env.CORS_ORIGIN || "*")
+    .split(",")
+    .map((origin) => origin.trim());
+console.log("CORS_ORIGIN:", env.CORS_ORIGIN);
+console.log("Allowed Origins:", allowedOrigins);
+app.use(helmet());
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (
+                !origin ||
+                allowedOrigins.includes("*") ||
+                allowedOrigins.includes(origin)
+            ) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
+
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Welcome to Khandesh Connect API"
+  });
+});
+
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/businesses", businessRoutes);
+
+app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+);
+
+// Swagger JSON
+app.get("/api-docs.json", (req, res) => {
+    res.json(swaggerSpec);
+});
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+export default app;
