@@ -32,6 +32,13 @@ export class User {
   @Column({ type: "boolean", default: true })
   is_active!: boolean;
 
+  @Column({
+    type: "varchar",
+    length: 30,
+    default: "BUSINESS_USER"
+  })
+  role!: string;
+
   @CreateDateColumn()
   created_at!: Date;
 

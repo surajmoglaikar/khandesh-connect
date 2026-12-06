@@ -1,5 +1,4 @@
 import { Router } from "express";
-
 import { AuthController } from "../controller/auth.controller";
 import {
   registerSchema,
@@ -8,18 +7,80 @@ import {
   resendOtpSchema,
   refreshSchema,
 } from "../validator/auth.validation";
-
 import { authenticate } from "../middlewares/auth.middleware";
 import { validateUser } from "../middlewares/validate.middleware";
 
 const router = Router();
 
+/**
+ * @swagger
+ * /auth/register:
+ *   post:
+ *     summary: register
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - email
+ *               - password
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *                 example: surajmoglaikar64@gmail.com
+ *               password:
+ *                 type: string
+ *                 example: Test@123
+ *     responses:
+ *       200:
+ *         description: register
+ *       400:
+ *         description: Invalid email
+ *       500:
+ *         description: Internal server error
+ */
 router.post(
   "/register",
   validateUser(registerSchema),
   AuthController.register
 );
 
+/**
+ * @swagger
+ * /auth/verify-otp:
+ *   post:
+ *     summary: verify-otp
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: surajmoglaikar64@gmail.com
+ *               otp:
+ *                 type: number
+ *                 example: 12345
+ *     responses:
+ *       200:
+ *         description: verify-otp
+ *       400:
+ *         description: Invalid otp
+ *       500:
+ *         description: Internal server error
+ */
 router.post(
   "/verify-otp",
   validateUser(verifyOtpSchema),
@@ -101,12 +162,64 @@ router.post(
   AuthController.login
 );
 
+/**
+ * @swagger
+ * /auth/refresh-token:
+ *   post:
+ *     summary: refresh-token
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refreshToken
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *                 example: 
+ *     responses:
+ *       200:
+ *         description: refresh-token successfully
+ *       400:
+ *         description: Invalid refreshToken
+ *       500:
+ *         description: Internal server error
+ */
 router.post(
   "/refresh-token",
   validateUser(refreshSchema),
   AuthController.refresh
 );
 
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: logout
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refreshToken
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *                 example: 
+ *     responses:
+ *       200:
+ *         description: logout successfully
+ *       400:
+ *         description: Invalid refreshToken
+ *       500:
+ *         description: Internal server error
+ */
 router.post(
   "/logout",
   validateUser(refreshSchema),

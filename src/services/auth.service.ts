@@ -2,7 +2,6 @@ import { AppDataSource } from "../database";
 import { entities } from "../database/entities";
 import logger from "../utils/logger"
 import { message } from "../config/constant/messages"
-import { AppError, STATUS_CODE } from "../utils/error-handling";
 
 import {
   hashPassword,
@@ -107,11 +106,11 @@ export class AuthService {
       });
 
       if (!user) {
-        return {message:"Invalid verification request"};
+        return {message: message.error.invalidVerification};
       }
 
       if (user.is_email_verified) {
-        return {message:"Email already verified"};
+        return {message: message.error.alreadyVerified};
       }
 
       const record = await otpRepo.findOne({
@@ -123,11 +122,11 @@ export class AuthService {
       });
 
       if (!record || record.expires_at.getTime() <= Date.now()) {
-        return {message: "OTP expired or invalid"};
+        return {message: message.error.otpExpired};
       }
 
       if (record.attempts >= 5) {
-        return { message: "Maximum OTP attempts exceeded"};
+        return { message: message.error.otpAttempt};
       }
 
       const isValid = await compareValue(otp, record.otp_hash);
@@ -135,7 +134,7 @@ export class AuthService {
       if (!isValid) {
         record.attempts += 1;
         await otpRepo.save(record);
-        return { message: "Invalid OTP" };
+        return { message: message.error.invalidOtp };
       }
 
       record.is_used = true;
@@ -145,7 +144,7 @@ export class AuthService {
       await userRepo.save(user);
 
       return {
-        message: "Email verified successfully",
+        message: message.success.emailVerified,
       };
     } catch (error) {
       logger.error(error);
@@ -162,7 +161,7 @@ export class AuthService {
 
       if (!user || user.is_email_verified) {
         return {
-          message: "If the account is eligible, a new OTP will be sent.",
+          message: message.error.accountEligible,
         };
       }
 
@@ -172,7 +171,7 @@ export class AuthService {
       });
 
       if (recent && Date.now() - recent.created_at.getTime() < 60_000) {
-        return { message: "Please wait before requesting another OTP"}
+        return { message: message.success.otpRequest}
       }
 
       const otp = generateOTP();
@@ -194,7 +193,7 @@ export class AuthService {
       //await sendVerificationEmail(email, otp);
 
       return {
-        message: "If the account is eligible, a new OTP will be sent.",
+        message: message.error.accountEligible,
       };
     } catch (error) {
       logger.error(error);
@@ -212,17 +211,17 @@ export class AuthService {
         .getOne();
 
       if (!user || !user.is_active) {
-        return { message: "Invalid email or password"};
+        return { message: message.error.invalidEmail};
       }
 
       if (!user.is_email_verified) {
-        return {message: "Please verify your email first"};
+        return {message: message.error.verifyEmail};
       }
 
       const valid = await comparePassword(password, user.password_hash);
 
       if (!valid) {
-        return { message: "Invalid email or password"}
+        return { message: message.error.invalidEmail}
       }
 
       return this.createSession(user);
@@ -245,7 +244,7 @@ export class AuthService {
       );
 
       return {
-        message: "Login successful",
+        message: message.success.login,
         accessToken,
         refreshToken,
         user: {
@@ -264,7 +263,7 @@ export class AuthService {
       const payload = verifyRefreshToken(refreshToken);
 
       if (payload.type !== "refresh") {
-        throw new Error("Invalid refresh token");
+        throw new Error(message.error.invalidRefreshToken);
       }
 
       const records = await refreshRepo.find({
@@ -287,7 +286,7 @@ export class AuthService {
       }
 
       if (!matchingRecord) {
-        throw new Error("Refresh token expired or revoked");
+        throw new Error(message.error.expireRefreshToken);
       }
 
       const user = await userRepo.findOne({
@@ -299,7 +298,7 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new Error("User not available");
+        throw new Error(message.error.userNotFound);
       }
 
       matchingRecord.revoked_at = new Date();
@@ -330,7 +329,7 @@ export class AuthService {
         }
       }
 
-      return { message: "Logout successful" };
+      return { message: message.success.logout };
     } catch (error) {
       logger.error(error);
     }
@@ -351,7 +350,7 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new Error("User not found");
+        throw new Error(message.error.userNotFound);
       }
 
       return user;

@@ -14,7 +14,7 @@ export class AuthController {
         });
       }
 
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -25,7 +25,7 @@ export class AuthController {
     try {
       const result = await AuthService.verifyOtp(req.body.email, req.body.otp);
 
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -35,7 +35,7 @@ export class AuthController {
   static async resendOtp(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await AuthService.resendOtp(req.body.email);
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -46,7 +46,7 @@ export class AuthController {
     try {
       const result = await AuthService.login(req.body.email, req.body.password);
 
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -57,7 +57,7 @@ export class AuthController {
     try {
       const result = await AuthService.refresh(req.body.refreshToken);
 
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -68,7 +68,7 @@ export class AuthController {
     try {
       const result = await AuthService.logout(req.body.refreshToken);
 
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -79,7 +79,7 @@ export class AuthController {
     try {
       const result = await AuthService.getProfile(req.user!.userId);
 
-      return res.status(200).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);

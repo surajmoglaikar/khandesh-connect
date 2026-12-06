@@ -47,7 +47,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/businesses", businessRoutes);
+app.use("/api/v1/business", businessRoutes);
 
 app.use(
     "/api-docs",

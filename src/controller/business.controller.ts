@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { BusinessService } from "../services/business.service";
+import { STATUS_CODE } from "../utils/error-handling";
 
 export class BusinessController {
 
@@ -9,7 +10,7 @@ export class BusinessController {
       req.body
     );
 
-    return res.status(201).json(result);
+    return res.status(STATUS_CODE.OK).json(result);
   }
 
   static async myBusinesses(req: Request, res: Response) {
@@ -17,7 +18,7 @@ export class BusinessController {
       req.user!.userId
     );
 
-    return res.status(200).json(result);
+    return res.status(STATUS_CODE.OK).json(result);
   }
 
   static async getBusiness(req: Request, res: Response) {
@@ -26,14 +27,14 @@ export class BusinessController {
       req.user!.userId
     );
 
-    return res.status(200).json(result);
+    return res.status(STATUS_CODE.OK).json(result);
   }
 
   static async pending(req: Request, res: Response) {
     const result =
       await BusinessService.getPendingBusinesses();
 
-    return res.status(200).json(result);
+    return res.status(STATUS_CODE.OK).json(result);
   }
 
   static async approve(req: Request, res: Response) {
@@ -42,7 +43,7 @@ export class BusinessController {
       req.user!.userId
     );
 
-    return res.status(200).json(result);
+    return res.status(STATUS_CODE.OK).json(result);
   }
 
   static async reject(req: Request, res: Response) {
@@ -50,6 +51,6 @@ export class BusinessController {
       String(req.params.businessId)
     );
 
-    return res.status(200).json(result);
+    return res.status(STATUS_CODE.OK).json(result);
   }
 }

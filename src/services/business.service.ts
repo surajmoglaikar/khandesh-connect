@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { User } from "../models/user";
 import { Business, BusinessStatus } from "../models/business";
 import { BusinessMembership, BusinessRole } from "../models/business-membership";
+import { message } from "../config/constant/messages";
 
 export class BusinessService {
 
@@ -23,7 +24,7 @@ export class BusinessService {
       });
 
       if (!user) {
-        throw new Error("User not available");
+        throw new Error(message.error.userNotFound);
       }
 
       const slug =
@@ -49,7 +50,7 @@ export class BusinessService {
       await manager.save(membership);
 
       return {
-        message: "Business submitted for approval",
+        message: message.success.businessSubmit,
         business,
       };
     });
@@ -83,7 +84,7 @@ export class BusinessService {
     });
 
     if (!membership) {
-      throw new Error("Business access denied");
+      throw new Error(message.error.businessAccess);
     }
 
     return membership;
@@ -100,11 +101,11 @@ export class BusinessService {
     });
 
     if (!business) {
-      throw new Error("Business not found");
+      throw new Error(message.error.businessNotFound);
     }
 
     if (business.status !== BusinessStatus.PENDING) {
-      throw new Error("Business is not pending approval");
+      throw new Error(message.error.pendingApproval);
     }
 
     business.status = BusinessStatus.APPROVED;
@@ -114,7 +115,7 @@ export class BusinessService {
     await repo.save(business);
 
     return {
-      message: "Business approved successfully",
+      message: message.success.businessApproval,
       business,
     };
   }
@@ -130,7 +131,7 @@ export class BusinessService {
     });
 
     if (!business) {
-      throw new Error("Pending business not found");
+      throw new Error(message.error.businessNotFound);
     }
 
     business.status = BusinessStatus.REJECTED;
@@ -138,7 +139,7 @@ export class BusinessService {
     await repo.save(business);
 
     return {
-      message: "Business rejected successfully",
+      message: message.success.businessRejection,
     };
   }
 
