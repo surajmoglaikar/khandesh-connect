@@ -42,7 +42,7 @@ router.use(authenticate);
 router.post(
   "/",
   validateUser(registerBusinessSchema),
-  BusinessController.register
+  BusinessController.register,
 );
 
 /**
@@ -59,11 +59,7 @@ router.post(
  *       401:
  *         description: Unauthorized
  */
-router.get(
-  "/profile",
-  BusinessController.myBusinesses
-);
-
+router.get("/profile", BusinessController.myBusinesses);
 
 /**
  * @swagger
@@ -91,10 +87,7 @@ router.get(
  *       404:
  *         description: Business not found
  */
-router.get(
-    "/:businessId",
-    BusinessController.getBusiness
-);
+router.get("/:businessId", BusinessController.getBusiness);
 
 // Super admin APIs
 
@@ -112,12 +105,7 @@ router.get(
  *       401:
  *         description: Unauthorized
  */
-router.get(
-  "/admin/pending",
-  requireSuperAdmin,
-  BusinessController.pending
-);
-
+router.get("/admin/pending", requireSuperAdmin, BusinessController.pending);
 
 /**
  * @swagger
@@ -148,9 +136,9 @@ router.get(
  *         description: Business not found
  */
 router.patch(
-    "/admin/:businessId/approve",
-    requireSuperAdmin,
-    BusinessController.approve
+  "/admin/:businessId/approve",
+  requireSuperAdmin,
+  BusinessController.approve,
 );
 
 /**
@@ -182,10 +170,9 @@ router.patch(
  *         description: Business not found
  */
 router.patch(
-    "/admin/:businessId/reject",
-    requireSuperAdmin,
-    BusinessController.reject
+  "/admin/:businessId/reject",
+  requireSuperAdmin,
+  BusinessController.reject,
 );
-
 
 export default router;

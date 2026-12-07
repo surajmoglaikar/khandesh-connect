@@ -9,6 +9,7 @@ import {
 } from "../validator/auth.validation";
 import { authenticate } from "../middlewares/auth.middleware";
 import { validateUser } from "../middlewares/validate.middleware";
+import { loginRateLimiter, otpRateLimiter } from "../middlewares/rateLimiter";
 
 const router = Router();
 
@@ -45,11 +46,7 @@ const router = Router();
  *       500:
  *         description: Internal server error
  */
-router.post(
-  "/register",
-  validateUser(registerSchema),
-  AuthController.register
-);
+router.post("/register", validateUser(registerSchema), AuthController.register);
 
 /**
  * @swagger
@@ -83,8 +80,9 @@ router.post(
  */
 router.post(
   "/verify-otp",
+  otpRateLimiter,
   validateUser(verifyOtpSchema),
-  AuthController.verifyOtp
+  AuthController.verifyOtp,
 );
 
 /**
@@ -122,8 +120,9 @@ router.post(
  */
 router.post(
   "/resend-otp",
+  otpRateLimiter,
   validateUser(resendOtpSchema),
-  AuthController.resendOtp
+  AuthController.resendOtp,
 );
 
 /**
@@ -158,8 +157,9 @@ router.post(
  */
 router.post(
   "/login",
+  loginRateLimiter,
   validateUser(loginSchema),
-  AuthController.login
+  AuthController.login,
 );
 
 /**
@@ -179,7 +179,7 @@ router.post(
  *             properties:
  *               refreshToken:
  *                 type: string
- *                 example: 
+ *                 example:
  *     responses:
  *       200:
  *         description: refresh-token successfully
@@ -191,7 +191,7 @@ router.post(
 router.post(
   "/refresh-token",
   validateUser(refreshSchema),
-  AuthController.refresh
+  AuthController.refresh,
 );
 
 /**
@@ -211,7 +211,7 @@ router.post(
  *             properties:
  *               refreshToken:
  *                 type: string
- *                 example: 
+ *                 example:
  *     responses:
  *       200:
  *         description: logout successfully
@@ -220,11 +220,7 @@ router.post(
  *       500:
  *         description: Internal server error
  */
-router.post(
-  "/logout",
-  validateUser(refreshSchema),
-  AuthController.logout
-);
+router.post("/logout", validateUser(refreshSchema), AuthController.logout);
 
 /**
  * @swagger

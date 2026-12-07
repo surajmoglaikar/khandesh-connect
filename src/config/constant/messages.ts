@@ -11,10 +11,16 @@ export const message = {
     otpRequest: "Please wait before requesting another OTP",
     businessSubmit: "Business submitted for approval",
     businessApproval: "Business approved successfully",
-    businessRejection: "Business rejected successfully"
+    businessRejection: "Business rejected successfully",
+    notificationCreate: "Notification created successfully",
+    getNotification: "Notifications fetched successfully",
+    markAllNotification: "All notifications marked as read",
+    markNotification: "Notifications marked as read",
+    saveDeviceToken: "Device registered successfully",
+    deleteDeviceToken: "Device unregistered successfully"
   },
 
-  error: {
+  errors: {
     badRequest: "Bad request.",
     unauthorized: "Unauthorized access.",
     forbidden: "Access denied.",
@@ -34,6 +40,9 @@ export const message = {
     userNotFound: "User not available",
     businessAccess: "Business access denied",
     businessNotFound: "Business not found",
-    pendingApproval: "Business is not pending approval"
+    pendingApproval: "Business is not pending approval",
+    socketNotInitialized: "Socket not initialized",
+    authTokenMissing: "Auth token missing",
+    invalidOrExpiredToken: "Invalid Token"
   },
 };

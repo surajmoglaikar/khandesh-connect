@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 
 import { AppDataSource } from "../database";
-import { BusinessMembership, BusinessRole } from "../models/business-membership";
-import { BusinessStatus } from "../models/business";
+import { BusinessMembership, BusinessRole } from "../models/business-membership.model";
+import { BusinessStatus } from "../models/business.model";
 
 
 export const requireBusinessAccess = (

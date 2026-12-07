@@ -8,8 +8,10 @@ import swaggerSpec from "./utils/swagger";
 import { env } from "./config/env";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware";
 import { errorMiddleware } from "./middlewares/error.middleware";
-import  authRoutes  from "./routes/auth.routes"
-import  businessRoutes  from "./routes/business.routes"
+import  authRoutes  from "./routes/auth.routes";
+import  businessRoutes  from "./routes/business.routes";
+import notificationRoutes from "./routes/notification.routes";
+import { globalRateLimiter } from "./middlewares/rateLimiter";
 const app = express();
 
 const allowedOrigins = (env.CORS_ORIGIN || "*")
@@ -46,8 +48,12 @@ app.get("/", (_req, res) => {
   });
 });
 
+// Global API rate limit
+app.use("/api", globalRateLimiter);
+
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/business", businessRoutes);
+app.use("/api/v1/notification", notificationRoutes);
 
 app.use(
     "/api-docs",

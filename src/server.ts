@@ -3,10 +3,12 @@ import app from "./app";
 import { env } from "./config/env";
 import { AppDataSource } from "./database/index";
 import logger from "./utils/logger"
+import { verifySMTPConnection } from "./config/email.config";
 
 async function bootstrap(): Promise<void> {
   try {
     await AppDataSource.initialize();
+    await verifySMTPConnection();
 
     logger.info("PostgreSQL connected successfully.");
 

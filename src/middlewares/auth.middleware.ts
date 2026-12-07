@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyAccessToken } from "../utils/jwt";
 import { AppDataSource } from "../database";
-import { User } from "../models/user";
+import { User } from "../models/user.model";
 
 declare global {
   namespace Express {

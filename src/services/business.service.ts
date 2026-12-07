@@ -1,19 +1,23 @@
 import { AppDataSource } from "../database";
 import { randomUUID } from "crypto";
-import { User } from "../models/user";
-import { Business, BusinessStatus } from "../models/business";
-import { BusinessMembership, BusinessRole } from "../models/business-membership";
+import { User } from "../models/user.model";
+import { Business, BusinessStatus } from "../models/business.model";
+import {
+  BusinessMembership,
+  BusinessRole,
+} from "../models/business-membership.model";
 import { message } from "../config/constant/messages";
+import logger from "../utils/logger";
 
 export class BusinessService {
-
   static async register(
     userId: string,
     data: {
       name: string;
       type: string;
-    }
+    },
   ) {
+    try{
     return AppDataSource.transaction(async (manager) => {
       const user = await manager.findOne(User, {
         where: {
@@ -24,12 +28,14 @@ export class BusinessService {
       });
 
       if (!user) {
-        throw new Error(message.error.userNotFound);
+        throw new Error(message.errors.userNotFound);
       }
 
       const slug =
-        `${data.name.toLowerCase().trim()}-${randomUUID().slice(0, 8)}`
-          .replace(/[^a-z0-9-]/g, "-");
+        `${data.name.toLowerCase().trim()}-${randomUUID().slice(0, 8)}`.replace(
+          /[^a-z0-9-]/g,
+          "-",
+        );
 
       const business = manager.create(Business, {
         name: data.name,
@@ -54,6 +60,10 @@ export class BusinessService {
         business,
       };
     });
+    } catch (error) {
+      logger.error(error);
+      throw error
+    }
   }
 
   static async getMyBusinesses(userId: string) {
@@ -66,12 +76,10 @@ export class BusinessService {
       .getMany();
   }
 
-  static async getBusiness(
-    businessId: string,
-    userId: string
-  ) {
+  static async getBusiness(businessId: string, userId: string) {
+    try{
     const membership = await AppDataSource.getRepository(
-      BusinessMembership
+      BusinessMembership,
     ).findOne({
       where: {
         business_id: businessId,
@@ -84,16 +92,18 @@ export class BusinessService {
     });
 
     if (!membership) {
-      throw new Error(message.error.businessAccess);
+      throw new Error(message.errors.businessAccess);
     }
 
     return membership;
+    } catch (error) {
+      logger.error(error);
+      throw error
+    }
   }
 
-  static async approve(
-    businessId: string,
-    adminId: string
-  ) {
+  static async approve(businessId: string, adminId: string) {
+    try{
     const repo = AppDataSource.getRepository(Business);
 
     const business = await repo.findOne({
@@ -101,11 +111,11 @@ export class BusinessService {
     });
 
     if (!business) {
-      throw new Error(message.error.businessNotFound);
+      throw new Error(message.errors.businessNotFound);
     }
 
     if (business.status !== BusinessStatus.PENDING) {
-      throw new Error(message.error.pendingApproval);
+      throw new Error(message.errors.pendingApproval);
     }
 
     business.status = BusinessStatus.APPROVED;
@@ -118,39 +128,53 @@ export class BusinessService {
       message: message.success.businessApproval,
       business,
     };
+    } catch (error) {
+      logger.error(error);
+      throw error
+    }
   }
 
   static async reject(businessId: string) {
-    const repo = AppDataSource.getRepository(Business);
+    try {
+      const repo = AppDataSource.getRepository(Business);
 
-    const business = await repo.findOne({
-      where: {
-        id: businessId,
-        status: BusinessStatus.PENDING,
-      },
-    });
+      const business = await repo.findOne({
+        where: {
+          id: businessId,
+          status: BusinessStatus.PENDING,
+        },
+      });
 
-    if (!business) {
-      throw new Error(message.error.businessNotFound);
+      if (!business) {
+        throw new Error(message.errors.businessNotFound);
+      }
+
+      business.status = BusinessStatus.REJECTED;
+
+      await repo.save(business);
+
+      return {
+        message: message.success.businessRejection,
+      };
+    } catch (error) {
+      logger.error(error);
+      throw error;
     }
-
-    business.status = BusinessStatus.REJECTED;
-
-    await repo.save(business);
-
-    return {
-      message: message.success.businessRejection,
-    };
   }
 
   static async getPendingBusinesses() {
-    return AppDataSource.getRepository(Business).find({
-      where: {
-        status: BusinessStatus.PENDING,
-      },
-      order: {
-        created_at: "ASC",
-      },
-    });
+    try {
+      return AppDataSource.getRepository(Business).find({
+        where: {
+          status: BusinessStatus.PENDING,
+        },
+        order: {
+          created_at: "ASC",
+        },
+      });
+    } catch (error) {
+      logger.error(error);
+      throw error;
+    }
   }
 }
