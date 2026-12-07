@@ -43,6 +43,10 @@ export const message = {
     pendingApproval: "Business is not pending approval",
     socketNotInitialized: "Socket not initialized",
     authTokenMissing: "Auth token missing",
-    invalidOrExpiredToken: "Invalid Token"
+    invalidOrExpiredToken: "Invalid Token",
+    invalidEmailFormat: "Please enter a valid email address",
+    invalidPasswordLength: "Password must be at least 8 characters",
+    passwordTooLong: "Password cannot exceed 72 characters",
+    invalidPasswordFormat: "Password must contain uppercase, lowercase, number and special character",
   },
 };
