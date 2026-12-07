@@ -17,8 +17,6 @@ const app = express();
 const allowedOrigins = (env.CORS_ORIGIN || "*")
     .split(",")
     .map((origin) => origin.trim());
-console.log("CORS_ORIGIN:", env.CORS_ORIGIN);
-console.log("Allowed Origins:", allowedOrigins);
 app.use(helmet());
 
 app.use(

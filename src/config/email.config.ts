@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import logger from "../utils/logger";
 
 export const mailTransporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -13,9 +14,9 @@ export const mailTransporter = nodemailer.createTransport({
 export const verifySMTPConnection = async (): Promise<void> => {
     try {
         await mailTransporter.verify();
-        console.log("SMTP connection established successfully");
+        logger.info("SMTP connection established successfully");
     } catch (error) {
-        console.error("SMTP connection failed:", error);
+        logger.error("SMTP connection failed:", error);
         throw error;
     }
 };

@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon --exec tsx src/server.ts",
-    "build": "tsc",
+    "build": "tsc && copyfiles -u 1 \"src/templates/**/*\" dist/templates",
     "start": "node dist/server.js",
     "db:migrate:generate": "tsx ./node_modules/typeorm/cli.js migration:generate -d src/database/index.ts",
     "db:migrate": "tsx src/database/run-migrations.ts",
@@ -45,6 +45,7 @@
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/winston": "^2.4.4",
+    "copyfiles": "^2.4.1",
     "eslint": "^10.16.0",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",

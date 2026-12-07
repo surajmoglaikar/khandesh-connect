@@ -58,8 +58,7 @@ export class AuthService {
 
       const passwordHash = await hashPassword(data.password);
       const otp = generateOTP();
-      console.log(otp);
-
+    
       const user = existingUser
         ? Object.assign(existingUser, {
             name: data.name,
@@ -203,7 +202,7 @@ export class AuthService {
       await sendVerificationEmail(email, otp);
 
       return {
-        message: message.errors.accountEligible,
+        message: message.success.otpSend,
       };
     } catch (error) {
       logger.error(error);

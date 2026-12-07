@@ -1,0 +1,129 @@
+const html = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Verification</title>
+</head>
+
+<body style="
+    margin: 0;
+    padding: 20px 10px;
+    background-color: #f4f5f8;
+    font-family: Arial, Helvetica, sans-serif;
+">
+
+    <table width="100%" cellpadding="0" cellspacing="0"
+        style="max-width: 675px; margin: 0 auto; background-color: #ffffff;
+        border-radius: 10px; overflow: hidden;">
+
+        <!-- Header -->
+        <tr>
+            <td style="
+                background-color: #ed1c2e;
+                padding: 35px 25px;
+                color: #ffffff;
+                font-size: 24px;
+                font-weight: bold;
+            ">
+                Khandesh Connect
+            </td>
+        </tr>
+
+        <!-- Content -->
+        <tr>
+            <td style="padding: 35px; color: #444444;">
+
+                <h2 style="
+                    margin: 0 0 25px;
+                    font-size: 21px;
+                    color: #374151;
+                ">
+                    Verify Your Email Address
+                </h2>
+
+                <p style="font-size: 14px; line-height: 22px;">
+                    Hello,
+                </p>
+
+                <p style="font-size: 14px; line-height: 22px;">
+                    Thank you for registering with Khandesh Connect.
+                    Please use the following OTP to verify your email address.
+                </p>
+
+                <!-- OTP -->
+                <div style="
+                    margin: 25px 0;
+                    padding: 20px;
+                    background-color: #f4f5f8;
+                    text-align: center;
+                    border-radius: 6px;
+                ">
+                    <h1 style="
+                        margin: 0;
+                        color: #ed1c2e;
+                        font-size: 32px;
+                        letter-spacing: 10px;
+                    ">
+                        {{OTP}}
+                    </h1>
+                </div>
+
+                <p style="font-size: 14px; line-height: 22px;">
+                    This OTP will expire in
+                    <strong>{{OTP_EXPIRY_MINUTES}} minutes.</strong>
+                </p>
+
+                <p style="font-size: 14px; line-height: 22px;">
+                    Please do not share this OTP with anyone.
+                </p>
+
+                <p style="font-size: 14px; line-height: 22px;">
+                    If you did not request this verification, please ignore this email.
+                </p>
+
+                <p style="
+                    margin-top: 30px;
+                    font-size: 14px;
+                    line-height: 22px;
+                ">
+                    Thanks,<br />
+                    <strong>Khandesh Connect Team</strong>
+                </p>
+
+                <hr style="
+                    margin-top: 30px;
+                    border: none;
+                    border-top: 1px solid #e5e5e5;
+                " />
+
+                <!-- Footer -->
+                <p style="
+                    margin-top: 30px;
+                    font-size: 12px;
+                    color: #999999;
+                ">
+                    Khandesh Connect - Automated Notification.
+                </p>
+
+            </td>
+        </tr>
+
+        <!-- Copyright -->
+        <tr>
+            <td style="
+                padding: 0 0 15px 0;
+                font-size: 12px;
+                color: #555555;
+            ">
+                &copy; {{YEAR}} <strong>Khandesh Connect.</strong>
+                All rights reserved.
+            </td>
+        </tr>
+
+    </table>
+
+</body>
+</html>
+`;

@@ -17,7 +17,8 @@ export const message = {
     markAllNotification: "All notifications marked as read",
     markNotification: "Notifications marked as read",
     saveDeviceToken: "Device registered successfully",
-    deleteDeviceToken: "Device unregistered successfully"
+    deleteDeviceToken: "Device unregistered successfully",
+    otpSend: "A new OTP has been sent to your registered email address"
   },
 
   errors: {
