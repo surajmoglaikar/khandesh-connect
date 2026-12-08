@@ -5,7 +5,9 @@ dist/
 coverage/
 *.log
 sonar-project.properties
+secrets/
 .sonar_lock
+report-task.txt.sonar_lock
 jest.config.js
 report-task.txt
 src/tests

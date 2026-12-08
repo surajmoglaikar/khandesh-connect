@@ -1,4 +1,4 @@
-
+import logger from "../utils/logger";
 import { AppDataSource } from "./index";
 
 async function revertMigrations(): Promise<void> {
@@ -7,20 +7,20 @@ async function revertMigrations(): Promise<void> {
             await AppDataSource.initialize();
         }
 
-        console.log("Database connected successfully.");
+        logger.info("Database connected successfully.");
 
         await AppDataSource.undoLastMigration();
 
-        console.log("Last migration reverted successfully.");
+        logger.info("Last migration reverted successfully.");
 
     } catch (error) {
-        console.error("Migration revert failed:", error);
+        logger.error("Migration revert failed:", error);
         process.exitCode = 1;
 
     } finally {
         if (AppDataSource.isInitialized) {
             await AppDataSource.destroy();
-            console.log("Database connection closed.");
+            logger.info("Database connection closed.");
         }
     }
 }

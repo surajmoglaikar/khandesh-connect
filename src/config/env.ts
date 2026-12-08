@@ -32,7 +32,8 @@ export const env = {
   SMTP_USER: process.env.SMTP_USER!,
   SMTP_PASSWORD: process.env.SMTP_PASSWORD!,
   SMTP_FROM: process.env.SMTP_FROM || process.env.SMTP_USER,
-  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET!
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET!,
+  JWT_SECRET: process.env.JWT_SECRET!
 }
 
 export const DATABASE = {

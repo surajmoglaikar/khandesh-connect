@@ -1,33 +1,41 @@
 import { AppDataSource } from "../database";
 import { entities } from "../database/entities";
-import logger from "../utils/logger"
-import { message } from "../config/constant/messages"
-
+import logger from "../utils/logger";
+import { message } from "../config/constant/messages";
 import {
   hashPassword,
   comparePassword,
   hashValue,
   compareValue,
 } from "../utils/password";
-
 import { generateOTP, getOTPExpiry } from "../utils/otp";
-
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
 } from "../utils/jwt";
-
-import { sendVerificationEmail } from "../utils/email";
-
 import { env } from "../config/env";
-import { User } from "../models/user";
-import { RefreshToken } from "../models/refresh-token";
+import { User } from "../models/user.model";
+import { RefreshToken } from "../models/refresh-token.model";
 import { IsNull } from "typeorm";
+import { sendVerificationEmail } from "./email.service";
+import { AppError } from "../utils/error-handling";
 
 const userRepo = AppDataSource.getRepository(entities.User);
 const otpRepo = AppDataSource.getRepository(entities.OtpVerification);
 const refreshRepo = AppDataSource.getRepository(entities.RefreshToken);
+
+interface LoginResponse {
+  message: string;
+  accessToken: string;
+  refreshToken: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    is_super_admin: boolean;
+  };
+}
 
 export class AuthService {
   static async register(data: {
@@ -44,14 +52,13 @@ export class AuthService {
 
       if (existingUser?.is_email_verified) {
         return {
-          message: message.error.emailAlreadyExists
-        }
+          message: message.errors.emailAlreadyExists,
+        };
       }
 
       const passwordHash = await hashPassword(data.password);
       const otp = generateOTP();
-      console.log(otp)
-
+    
       const user = existingUser
         ? Object.assign(existingUser, {
             name: data.name,
@@ -82,7 +89,7 @@ export class AuthService {
         }),
       );
 
-      //await sendVerificationEmail(email, otp);
+      await sendVerificationEmail(email, otp);
 
       return {
         message: message.success.register,
@@ -94,6 +101,7 @@ export class AuthService {
       };
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
@@ -106,11 +114,11 @@ export class AuthService {
       });
 
       if (!user) {
-        return {message: message.error.invalidVerification};
+        return { message: message.errors.invalidVerification };
       }
 
       if (user.is_email_verified) {
-        return {message: message.error.alreadyVerified};
+        return { message: message.errors.alreadyVerified };
       }
 
       const record = await otpRepo.findOne({
@@ -122,11 +130,11 @@ export class AuthService {
       });
 
       if (!record || record.expires_at.getTime() <= Date.now()) {
-        return {message: message.error.otpExpired};
+        return { message: message.errors.otpExpired };
       }
 
       if (record.attempts >= 5) {
-        return { message: message.error.otpAttempt};
+        return { message: message.errors.otpAttempt };
       }
 
       const isValid = await compareValue(otp, record.otp_hash);
@@ -134,7 +142,7 @@ export class AuthService {
       if (!isValid) {
         record.attempts += 1;
         await otpRepo.save(record);
-        return { message: message.error.invalidOtp };
+        return { message: message.errors.invalidOtp };
       }
 
       record.is_used = true;
@@ -148,6 +156,7 @@ export class AuthService {
       };
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
@@ -161,7 +170,7 @@ export class AuthService {
 
       if (!user || user.is_email_verified) {
         return {
-          message: message.error.accountEligible,
+          message: message.errors.accountEligible,
         };
       }
 
@@ -171,7 +180,7 @@ export class AuthService {
       });
 
       if (recent && Date.now() - recent.created_at.getTime() < 60_000) {
-        return { message: message.success.otpRequest}
+        return { message: message.success.otpRequest };
       }
 
       const otp = generateOTP();
@@ -190,17 +199,18 @@ export class AuthService {
         }),
       );
 
-      //await sendVerificationEmail(email, otp);
+      await sendVerificationEmail(email, otp);
 
       return {
-        message: message.error.accountEligible,
+        message: message.success.otpSend,
       };
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
-  static async login(emailInput: string, password: string) {
+  static async login(emailInput: string, password: string):Promise<LoginResponse> {
     try {
       const email = emailInput.trim().toLowerCase();
 
@@ -211,22 +221,23 @@ export class AuthService {
         .getOne();
 
       if (!user || !user.is_active) {
-        return { message: message.error.invalidEmail};
+        throw new AppError(message.errors.invalidEmail);
       }
 
       if (!user.is_email_verified) {
-        return {message: message.error.verifyEmail};
+        throw new AppError(message.errors.verifyEmail);
       }
 
       const valid = await comparePassword(password, user.password_hash);
 
       if (!valid) {
-        return { message: message.error.invalidEmail}
+        throw new AppError(message.errors.invalidEmail);
       }
 
-      return this.createSession(user);
+      return await this.createSession(user);
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
@@ -248,6 +259,7 @@ export class AuthService {
         accessToken,
         refreshToken,
         user: {
+          id: user.id,
           name: user.name,
           email: user.email,
           is_super_admin: user.is_super_admin,
@@ -255,6 +267,7 @@ export class AuthService {
       };
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
@@ -263,7 +276,7 @@ export class AuthService {
       const payload = verifyRefreshToken(refreshToken);
 
       if (payload.type !== "refresh") {
-        throw new Error(message.error.invalidRefreshToken);
+        throw new Error(message.errors.invalidRefreshToken);
       }
 
       const records = await refreshRepo.find({
@@ -286,7 +299,7 @@ export class AuthService {
       }
 
       if (!matchingRecord) {
-        throw new Error(message.error.expireRefreshToken);
+        throw new Error(message.errors.expireRefreshToken);
       }
 
       const user = await userRepo.findOne({
@@ -298,7 +311,7 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new Error(message.error.userNotFound);
+        throw new Error(message.errors.userNotFound);
       }
 
       matchingRecord.revoked_at = new Date();
@@ -307,6 +320,7 @@ export class AuthService {
       return this.createSession(user);
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
@@ -332,6 +346,7 @@ export class AuthService {
       return { message: message.success.logout };
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 
@@ -350,12 +365,13 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new Error(message.error.userNotFound);
+        throw new Error(message.errors.userNotFound);
       }
 
       return user;
     } catch (error) {
       logger.error(error);
+      throw error
     }
   }
 }

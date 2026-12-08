@@ -1,11 +1,10 @@
-
 import {
   Request,
   Response,
   NextFunction,
   ErrorRequestHandler
 } from "express";
-import { AppError } from "../utils/error-handling";
+import { AppError, STATUS_CODE } from "../utils/error-handling";
 import { env } from "../config/env";
 
 export const errorMiddleware: ErrorRequestHandler = (
@@ -19,7 +18,7 @@ export const errorMiddleware: ErrorRequestHandler = (
   }
 
   const isAppError = error instanceof AppError;
-  const statusCode = isAppError ? error.statusCode : 500;
+  const statusCode = isAppError ? error.statusCode : STATUS_CODE.INTERNAL_SERVER_ERROR;
 
   const response: Record<string, unknown> = {
     success: false,
