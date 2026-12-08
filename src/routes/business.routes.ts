@@ -16,6 +16,8 @@ router.use(authenticate);
  *   post:
  *     summary: register
  *     tags: [Business]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -173,11 +175,6 @@ router.patch(
   "/admin/:businessId/reject",
   requireSuperAdmin,
   BusinessController.reject,
-);
-
-router.post(
-  "/:businessId/switch",
-  BusinessController.switchBusiness
 );
 
 export default router;

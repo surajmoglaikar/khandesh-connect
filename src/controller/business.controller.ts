@@ -4,15 +4,11 @@ import { STATUS_CODE } from "../utils/error-handling";
 import logger from "../utils/logger";
 
 export class BusinessController {
-
   static async register(req: Request, res: Response, next: NextFunction) {
-    try { 
-    const result = await BusinessService.register(
-      req.user!.userId,
-      req.body
-    );
+    try {
+      const result = await BusinessService.register(req.user!.userId, req.body);
 
-    return res.status(STATUS_CODE.OK).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -21,11 +17,9 @@ export class BusinessController {
 
   static async myBusinesses(req: Request, res: Response, next: NextFunction) {
     try {
-    const result = await BusinessService.getMyBusinesses(
-      req.user!.userId
-    );
+      const result = await BusinessService.getMyBusinesses(req.user!.userId);
 
-    return res.status(STATUS_CODE.OK).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -33,13 +27,13 @@ export class BusinessController {
   }
 
   static async getBusiness(req: Request, res: Response, next: NextFunction) {
-    try{
-    const result = await BusinessService.getBusiness(
-      String(req.params.businessId),
-      req.user!.userId
-    );
+    try {
+      const result = await BusinessService.getBusiness(
+        String(req.params.businessId),
+        req.user!.userId,
+      );
 
-    return res.status(STATUS_CODE.OK).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -47,11 +41,10 @@ export class BusinessController {
   }
 
   static async pending(req: Request, res: Response, next: NextFunction) {
-    try{
-    const result =
-      await BusinessService.getPendingBusinesses();
+    try {
+      const result = await BusinessService.getPendingBusinesses();
 
-    return res.status(STATUS_CODE.OK).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -59,13 +52,13 @@ export class BusinessController {
   }
 
   static async approve(req: Request, res: Response, next: NextFunction) {
-    try{
-    const result = await BusinessService.approve(
-      String(req.params.businessId),
-      req.user!.userId
-    );
+    try {
+      const result = await BusinessService.approve(
+        String(req.params.businessId),
+        req.user!.userId,
+      );
 
-    return res.status(STATUS_CODE.OK).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
@@ -73,27 +66,24 @@ export class BusinessController {
   }
 
   static async reject(req: Request, res: Response, next: NextFunction) {
-    try{
-    const result = await BusinessService.reject(
-      String(req.params.businessId)
-    );
+    try {
+      const result = await BusinessService.reject(
+        String(req.params.businessId),
+      );
 
-    return res.status(STATUS_CODE.OK).json(result);
+      return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
       next(error);
     }
   }
 
-  static async switchBusiness(
-  req: Request,
-  res: Response
-) {
-  const result = await BusinessService.switchBusiness(
-    req.user!.userId,
-    String(req.params.businessId)
-  );
+  static async switchBusiness(req: Request, res: Response) {
+    const result = await BusinessService.switchBusiness(
+      req.user!.userId,
+      String(req.params.businessId),
+    );
 
-  return res.status(STATUS_CODE.OK).json(result);
-}
+    return res.status(STATUS_CODE.OK).json(result);
+  }
 }

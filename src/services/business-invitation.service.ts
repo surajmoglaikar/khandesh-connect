@@ -7,6 +7,7 @@ import { BusinessInvitation } from "../models/business-invitation.model";
 import { sendBusinessInvitationEmail } from "./email.service";
 import { env } from "process";
 import { IsNull } from "typeorm";
+import { message } from "../config/constant/messages";
 
 const hashToken = (token: string): string => {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -22,13 +23,13 @@ export class InvitationService {
     role: BusinessRole
   ) {
     if (![BusinessRole.MANAGER, BusinessRole.STAFF].includes(role)) {
-      throw new Error("Invalid invitation role");
+      throw new Error(message.errors.invalidInvitationRole);
     }
 
     const email = emailInput.trim().toLowerCase();
 
     if (!email) {
-      throw new Error("Email is required");
+      throw new Error(message.errors.emailRequired);
     }
 
     const businessRepo = AppDataSource.getRepository(Business);
@@ -47,7 +48,7 @@ export class InvitationService {
     });
 
     if (!business) {
-      throw new Error("Business is not approved or is unavailable");
+      throw new Error(message.errors.businessUnavailable);
     }
 
     // Verify inviter's actual membership and role.
@@ -67,7 +68,7 @@ export class InvitationService {
         BusinessRole.MANAGER,
       ].includes(inviterMembership.role)
     ) {
-      throw new Error("You are not allowed to invite members");
+      throw new Error(message.errors.memberNotAllowed);
     }
 
     // Manager can invite STAFF only
@@ -75,7 +76,7 @@ export class InvitationService {
       inviterMembership.role === BusinessRole.MANAGER &&
       role !== BusinessRole.STAFF
     ) {
-      throw new Error("Managers can invite Staff only");
+      throw new Error(message.errors.managers);
     }
 
     // Check existing user
@@ -94,7 +95,7 @@ export class InvitationService {
       });
 
       if (membership?.is_active) {
-        throw new Error("User is already a member of this business");
+        throw new Error(message.errors.alreadyMember);
       }
 
       // Inactive membership can be reactivated

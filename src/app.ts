@@ -1,10 +1,8 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./utils/swagger";
-
 import { env } from "./config/env";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware";
 import { errorMiddleware } from "./middlewares/error.middleware";
@@ -15,6 +13,12 @@ import { globalRateLimiter } from "./middlewares/rateLimiter";
 import invitationRoutes from "./routes/invitation.routes";
 import memberRoutes from "./routes/member.routes";
 import businessSwitchRoutes from "./routes/business-switch.routes";
+import { STATUS_CODE } from "./utils/error-handling";
+import businessProfileRoutes from "./routes/business-profile.routes";
+import businessOperatingHoursRoutes from "./routes/business-operating-hours.routes";
+import businessMediaRoutes from "./routes/business-media.routes";
+import businessAvailabilityRoutes from "./routes/business-availability.routes";
+import hotelConfigurationRoutes from "./routes/hotel-configuration.routes";
 const app = express();
 
 const allowedOrigins = (env.CORS_ORIGIN || "*")
@@ -43,7 +47,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 app.get("/", (_req, res) => {
-  res.status(200).json({
+  res.status(STATUS_CODE.OK).json({
     success: true,
     message: "Welcome to Khandesh Connect API"
   });
@@ -58,6 +62,11 @@ app.use("/api/v1/notification", notificationRoutes);
 app.use("/api/v1/business-invitation", invitationRoutes);
 app.use("/api/v1/business-member", memberRoutes);
 app.use("/api/v1/business-switch", businessSwitchRoutes);
+app.use("/api/v1/business-profile", businessProfileRoutes);
+app.use("/business-operating", businessOperatingHoursRoutes);
+app.use("/business-media", businessMediaRoutes);
+app.use("/business-availability", businessAvailabilityRoutes);
+app.use("/hotels", hotelConfigurationRoutes);
 
 app.use(
     "/api-docs",

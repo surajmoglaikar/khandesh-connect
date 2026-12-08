@@ -9,6 +9,10 @@ import { BusinessInvitation } from "../../models/business-invitation.model";
 import { Permission } from "../../models/permission.model";
 import { RolePermission } from "../../models/role-permission.model";
 import { Role } from "../../models/user-role.model";
+import { BusinessProfile } from "../../models/business-profile.model";
+import { BusinessOperatingHours } from "../../models/business-operating-hours.model";
+import { HotelConfiguration } from "../../models/hotel-configuration.model";
+import { RestaurantTable } from "../../models/restaurant-table.model";
 
 export const entities = {
   User,
@@ -21,5 +25,9 @@ export const entities = {
   BusinessInvitation,
   Permission,
   RolePermission,
-  Role 
+  Role,
+  BusinessProfile,
+  BusinessOperatingHours,
+  HotelConfiguration,
+  RestaurantTable
 };

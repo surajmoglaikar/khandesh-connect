@@ -4,7 +4,16 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToOne,
 } from "typeorm";
+import { BusinessProfile } from "./business-profile.model";
+
+export enum BusinessAvailability {
+  OPEN = "OPEN",
+  CLOSED = "CLOSED",
+  BUSY = "BUSY",
+  UNAVAILABLE = "UNAVAILABLE",
+}
 
 export enum BusinessStatus {
   PENDING = "PENDING",
@@ -45,4 +54,20 @@ export class Business {
 
   @UpdateDateColumn()
   updated_at!: Date;
+
+  @OneToOne(() => BusinessProfile, (profile) => profile.business)
+  profile!: BusinessProfile | null;
+
+  @Column({
+    type: "enum",
+    enum: BusinessAvailability,
+    default: BusinessAvailability.OPEN,
+  })
+  availability!: BusinessAvailability;
+
+  @Column({ type: "varchar", length: 255, nullable: true })
+  availability_reason!: string | null;
+
+  @Column({ type: "timestamp", nullable: true })
+  availability_until!: Date | null;
 }

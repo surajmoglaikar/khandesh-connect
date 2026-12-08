@@ -1,12 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import { permissionService } from "../services/permission.service";
 import { STATUS_CODE } from "../utils/error-handling";
+import { message } from "../config/constant/messages";
 
 export const requirePermission = (permissionKey: string) => {
   return async (
     req: Request,
     res: Response,
-    next: NextFunction
+    next: NextFunction,
   ): Promise<void> => {
     try {
       const userId = req.user?.userId;
@@ -15,7 +16,7 @@ export const requirePermission = (permissionKey: string) => {
       // Authentication validation
       if (!userId) {
         res.status(STATUS_CODE.UNAUTHORIZED).json({
-          message: "Authentication required",
+          message: message.success.authRequired,
         });
         return;
       }
@@ -23,7 +24,7 @@ export const requirePermission = (permissionKey: string) => {
       // Business context validation
       if (!businessId) {
         res.status(STATUS_CODE.BAD_REQUEST).json({
-          message: "Business ID is required",
+          message: message.errors.businessRequired,
         });
         return;
       }
@@ -37,7 +38,7 @@ export const requirePermission = (permissionKey: string) => {
 
       if (!hasAccess) {
         res.status(STATUS_CODE.FORBIDDEN).json({
-          message: "You do not have permission to perform this action",
+          message: message.errors.forbiddenAction,
         });
         return;
       }

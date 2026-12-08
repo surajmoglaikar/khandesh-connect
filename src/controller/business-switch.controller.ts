@@ -1,10 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import { BusinessSwitchService } from "../services/business-switch.service";
+import { STATUS_CODE } from "../utils/error-handling";
 
 export const switchBusiness = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const userId = res.locals.user.id;
@@ -12,14 +13,10 @@ export const switchBusiness = async (
 
     const result = await BusinessSwitchService.switchBusiness(
       userId,
-      String(businessId)
+      String(businessId),
     );
 
-    res.status(200).json({
-      success: true,
-      message: "Business switched successfully",
-      data: result,
-    });
+    res.status(STATUS_CODE.OK).json(result);
   } catch (error) {
     next(error);
   }

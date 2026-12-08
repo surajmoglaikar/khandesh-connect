@@ -1,34 +1,28 @@
 import { Request, Response, NextFunction } from "express";
 import { AppDataSource } from "../database";
-import { BusinessMembership, BusinessRole } from "../models/business-membership.model";
+import {
+  BusinessMembership,
+  BusinessRole,
+} from "../models/business-membership.model";
 import { BusinessStatus } from "../models/business.model";
 import { STATUS_CODE } from "../utils/error-handling";
+import { message } from "../config/constant/messages";
 
-export const requireBusinessAccess = (
-  allowedRoles?: BusinessRole[]
-) => {
-  return async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+export const requireBusinessAccess = () => {
+  return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user?.userId;
       const businessId = req.params.businessId;
 
       if (!userId || !businessId) {
         return res.status(STATUS_CODE.BAD_REQUEST).json({
-          message: "Business ID required",
+          message: message.errors.businessRequired,
         });
       }
 
-      const membership = await AppDataSource
-        .getRepository(BusinessMembership)
+      const membership = await AppDataSource.getRepository(BusinessMembership)
         .createQueryBuilder("membership")
-        .innerJoinAndSelect(
-          "membership.business",
-          "business"
-        )
+        .innerJoinAndSelect("membership.business", "business")
         .where("membership.user_id = :userId", { userId })
         .andWhere("membership.business_id = :businessId", {
           businessId,
@@ -38,24 +32,13 @@ export const requireBusinessAccess = (
 
       if (!membership) {
         return res.status(STATUS_CODE.FORBIDDEN).json({
-          message: "You do not have access to this business",
+          message: message.errors.businessAccessDenied,
         });
       }
 
-      if (
-        membership.business.status !== BusinessStatus.APPROVED
-      ) {
+      if (membership.business.status !== BusinessStatus.APPROVED) {
         return res.status(STATUS_CODE.FORBIDDEN).json({
-          message: "Business is not approved",
-        });
-      }
-
-      if (
-        allowedRoles &&
-        !allowedRoles.includes(membership.role)
-      ) {
-        return res.status(STATUS_CODE.FORBIDDEN).json({
-          message: "Insufficient business permissions",
+          message: message.errors.businessNotApprove,
         });
       }
 
@@ -65,7 +48,7 @@ export const requireBusinessAccess = (
       next();
     } catch {
       return res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({
-        message: "Business authorization failed",
+        message: message.errors.businessAuth,
       });
     }
   };

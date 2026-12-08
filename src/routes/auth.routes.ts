@@ -68,7 +68,7 @@ router.post("/register", validateBody(registerSchema), AuthController.register);
  *                 type: string
  *                 example: surajmoglaikar64@gmail.com
  *               otp:
- *                 type: number
+ *                 type: string
  *                 example: 12345
  *     responses:
  *       200:

@@ -27,9 +27,9 @@ export const loginSchema = z.object({
     })
     .trim(),
   password: z.string().min(1),
-  token: z.string(),
-  platform: z.string(),
-  deviceId: z.string(),
+  token: z.string().optional(),
+  platform: z.string().optional(),
+  deviceId: z.string().optional(),
 });
 
 export const verifyOtpSchema = z.object({
@@ -38,8 +38,10 @@ export const verifyOtpSchema = z.object({
       error: message.errors.invalidEmailFormat,
     })
     .trim(),
-  otp: z.string().regex(/^\d{6}$/),
-});
+  otp: z.string()
+    .length(6, "OTP must be exactly 6 digits")
+    .regex(/^\d{6}$/, "OTP must contain only numbers"),
+    });
 
 export const resendOtpSchema = z.object({
   email: z

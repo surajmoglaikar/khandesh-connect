@@ -18,7 +18,9 @@ export const message = {
     markNotification: "Notifications marked as read",
     saveDeviceToken: "Device registered successfully",
     deleteDeviceToken: "Device unregistered successfully",
-    otpSend: "A new OTP has been sent to your registered email address"
+    otpSend: "A new OTP has been sent to your registered email address",
+    switchBusiness: "Business switched successfully",
+    authRequired: "Authentication required",
   },
 
   errors: {
@@ -48,6 +50,23 @@ export const message = {
     invalidEmailFormat: "Please enter a valid email address",
     invalidPasswordLength: "Password must be at least 8 characters",
     passwordTooLong: "Password cannot exceed 72 characters",
-    invalidPasswordFormat: "Password must contain uppercase, lowercase, number and special character",
+    invalidPasswordFormat:
+      "Password must contain uppercase, lowercase, number and special character",
+    invalidAccessToken: "Invalid access token",
+    expireAccessToken: "Invalid or expired access token",
+    superAdmin: "Super admin access required",
+    businessRequired: "Business ID required",
+    businessAccessDenied: "You do not have access to this business",
+    businessNotApprove: "Business is not approved",
+    insufficientBusiness: "Insufficient business permissions",
+    businessAuth: "Business authorization failed",
+    forbiddenAction: "You do not have permission to perform this action",
+    validationFail: "Validation failed",
+    emailRequired: "Email is required",
+    invalidInvitationRole: "Invalid invitation role",
+    businessUnavailable: "Business is not approved or is unavailable",
+    memberNotAllowed: "You are not allowed to invite members",
+    managers: "Managers can invite Staff only",
+    alreadyMember: "User is already a member of this business"
   },
 };

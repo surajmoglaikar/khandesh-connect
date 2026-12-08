@@ -30,6 +30,9 @@ export class PermissionService {
       INNER JOIN role_permissions rp
         ON rp.role_id = r.id
 
+      INNER JOIN businesses b
+        ON b.id = bm.business_id  
+
       INNER JOIN permissions p
         ON p.id = rp.permission_id
 
@@ -38,6 +41,7 @@ export class PermissionService {
         AND bm.is_active = TRUE
         AND u.is_active = TRUE
         AND r.is_active = TRUE
+        AND b.status = 'APPROVED'
         AND p.is_active = TRUE
         AND (
           r.business_id IS NULL
@@ -72,6 +76,9 @@ export class PermissionService {
 
         INNER JOIN role_permissions rp
           ON rp.role_id = r.id
+        
+        INNER JOIN businesses b
+        ON b.id = bm.business_id   
 
         INNER JOIN permissions p
           ON p.id = rp.permission_id
@@ -82,6 +89,7 @@ export class PermissionService {
           AND bm.is_active = TRUE
           AND u.is_active = TRUE
           AND r.is_active = TRUE
+          AND b.status = 'APPROVED'
           AND p.is_active = TRUE
           AND (
             r.business_id IS NULL

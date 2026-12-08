@@ -1,3 +1,4 @@
+import { message } from "../config/constant/messages";
 import { AppDataSource } from "../database";
 import { BusinessMembership } from "../models/business-membership.model";
 import { Business, BusinessStatus } from "../models/business.model";
@@ -32,6 +33,7 @@ export class BusinessSwitchService {
     }
 
     return {
+      message: message.success.switchBusiness,
       activeBusiness: {
         id: business.id,
         name: business.name,

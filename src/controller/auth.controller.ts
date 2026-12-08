@@ -9,10 +9,7 @@ export class AuthController {
     try {
       const result = await AuthService.register(req.body);
       if (!result?.user) {
-        return res.status(STATUS_CODE.CONFLICT).json({
-          success: false,
-          message: result?.message,
-        });
+        return res.status(STATUS_CODE.CONFLICT).json(result);
       }
 
       return res.status(STATUS_CODE.OK).json(result);
