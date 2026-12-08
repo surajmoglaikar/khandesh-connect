@@ -4,7 +4,7 @@ import {
   authenticate,
   requireSuperAdmin,
 } from "../middlewares/auth.middleware";
-import { validateUser } from "../middlewares/validate.middleware";
+import { validateBody } from "../middlewares/validate.middleware";
 import { registerBusinessSchema } from "../validator/business.validation";
 
 const router = Router();
@@ -41,8 +41,8 @@ router.use(authenticate);
  */
 router.post(
   "/",
-  validateUser(registerBusinessSchema),
-  BusinessController.register
+  validateBody(registerBusinessSchema),
+  BusinessController.register,
 );
 
 /**
@@ -59,11 +59,7 @@ router.post(
  *       401:
  *         description: Unauthorized
  */
-router.get(
-  "/profile",
-  BusinessController.myBusinesses
-);
-
+router.get("/profile", BusinessController.myBusinesses);
 
 /**
  * @swagger
@@ -91,10 +87,7 @@ router.get(
  *       404:
  *         description: Business not found
  */
-router.get(
-    "/:businessId",
-    BusinessController.getBusiness
-);
+router.get("/:businessId", BusinessController.getBusiness);
 
 // Super admin APIs
 
@@ -112,12 +105,7 @@ router.get(
  *       401:
  *         description: Unauthorized
  */
-router.get(
-  "/admin/pending",
-  requireSuperAdmin,
-  BusinessController.pending
-);
-
+router.get("/admin/pending", requireSuperAdmin, BusinessController.pending);
 
 /**
  * @swagger
@@ -148,9 +136,9 @@ router.get(
  *         description: Business not found
  */
 router.patch(
-    "/admin/:businessId/approve",
-    requireSuperAdmin,
-    BusinessController.approve
+  "/admin/:businessId/approve",
+  requireSuperAdmin,
+  BusinessController.approve,
 );
 
 /**
@@ -182,10 +170,14 @@ router.patch(
  *         description: Business not found
  */
 router.patch(
-    "/admin/:businessId/reject",
-    requireSuperAdmin,
-    BusinessController.reject
+  "/admin/:businessId/reject",
+  requireSuperAdmin,
+  BusinessController.reject,
 );
 
+router.post(
+  "/:businessId/switch",
+  BusinessController.switchBusiness
+);
 
 export default router;

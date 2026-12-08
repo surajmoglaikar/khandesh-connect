@@ -8,8 +8,8 @@ import {
   Unique,
 } from "typeorm";
 
-import { User } from "../models/user";
-import { Business } from "../models/business";
+import { User } from "./user.model";
+import { Business } from "./business.model";
 
 export enum BusinessRole {
   OWNER = "OWNER",

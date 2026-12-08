@@ -1,7 +1,8 @@
 import { Request, Response, NextFunction } from "express";
-import { ZodSchema } from "zod";
+import { z } from "zod"
+import { STATUS_CODE } from "../utils/error-handling";
 
-export const validateUser = (schema: ZodSchema) => {
+export const validateBody = (schema: z.ZodType) => {
   return (
     req: Request,
     res: Response,
@@ -10,9 +11,9 @@ export const validateUser = (schema: ZodSchema) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-      return res.status(400).json({
+      return res.status(STATUS_CODE.BAD_REQUEST).json({
         message: "Validation failed",
-        errors: result.error.flatten(),
+        errors: z.treeifyError(result.error),
       });
     }
 

@@ -4,7 +4,9 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from "typeorm";
+import { Notification } from "./notification.model";
 
 @Entity("users")
 export class User {
@@ -35,7 +37,7 @@ export class User {
   @Column({
     type: "varchar",
     length: 30,
-    default: "BUSINESS_USER"
+    default: "BUSINESS_USER",
   })
   role!: string;
 
@@ -44,4 +46,7 @@ export class User {
 
   @UpdateDateColumn()
   updated_at!: Date;
+
+  @OneToMany(() => Notification, (notification) => notification.user)
+  notifications!: Notification[];
 }

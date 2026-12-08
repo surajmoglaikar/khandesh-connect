@@ -2,10 +2,11 @@ import { Request, Response, NextFunction } from "express";
 import { AuthService } from "../services/auth.service";
 import logger from "../utils/logger";
 import { STATUS_CODE } from "../utils/error-handling";
+import { NotificationService } from "../services/notification.service";
 
 export class AuthController {
   static async register(req: Request, res: Response, next: NextFunction) {
-    try { 
+    try {
       const result = await AuthService.register(req.body);
       if (!result?.user) {
         return res.status(STATUS_CODE.CONFLICT).json({
@@ -46,6 +47,15 @@ export class AuthController {
     try {
       const result = await AuthService.login(req.body.email, req.body.password);
 
+      if (req.body.device?.token) {
+        await NotificationService.registerDevice({
+          userId: result?.user.id,
+          token: req.body.device.token,
+          platform: req.body.device.platform,
+          deviceId: req.body.device.deviceId,
+        });
+      }
+
       return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);
@@ -67,7 +77,10 @@ export class AuthController {
   static async logout(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await AuthService.logout(req.body.refreshToken);
-
+      const { token } = req.body;
+      if (token) {
+        await NotificationService.unregisterDevice(req.user!.userId, token);
+      }
       return res.status(STATUS_CODE.OK).json(result);
     } catch (error) {
       logger.error(error);

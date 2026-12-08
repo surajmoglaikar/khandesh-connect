@@ -8,15 +8,18 @@ import swaggerSpec from "./utils/swagger";
 import { env } from "./config/env";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware";
 import { errorMiddleware } from "./middlewares/error.middleware";
-import  authRoutes  from "./routes/auth.routes"
-import  businessRoutes  from "./routes/business.routes"
+import  authRoutes  from "./routes/auth.routes";
+import  businessRoutes  from "./routes/business.routes";
+import notificationRoutes from "./routes/notification.routes";
+import { globalRateLimiter } from "./middlewares/rateLimiter";
+import invitationRoutes from "./routes/invitation.routes";
+import memberRoutes from "./routes/member.routes";
+import businessSwitchRoutes from "./routes/business-switch.routes";
 const app = express();
 
 const allowedOrigins = (env.CORS_ORIGIN || "*")
     .split(",")
     .map((origin) => origin.trim());
-console.log("CORS_ORIGIN:", env.CORS_ORIGIN);
-console.log("Allowed Origins:", allowedOrigins);
 app.use(helmet());
 
 app.use(
@@ -46,8 +49,15 @@ app.get("/", (_req, res) => {
   });
 });
 
+// Global API rate limit
+app.use("/api", globalRateLimiter);
+
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/business", businessRoutes);
+app.use("/api/v1/notification", notificationRoutes);
+app.use("/api/v1/business-invitation", invitationRoutes);
+app.use("/api/v1/business-member", memberRoutes);
+app.use("/api/v1/business-switch", businessSwitchRoutes);
 
 app.use(
     "/api-docs",
