@@ -84,4 +84,16 @@ export class BusinessController {
       next(error);
     }
   }
+
+  static async switchBusiness(
+  req: Request,
+  res: Response
+) {
+  const result = await BusinessService.switchBusiness(
+    req.user!.userId,
+    String(req.params.businessId)
+  );
+
+  return res.status(STATUS_CODE.OK).json(result);
+}
 }

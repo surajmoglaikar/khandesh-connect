@@ -4,7 +4,7 @@ import {
   authenticate,
   requireSuperAdmin,
 } from "../middlewares/auth.middleware";
-import { validateUser } from "../middlewares/validate.middleware";
+import { validateBody } from "../middlewares/validate.middleware";
 import { registerBusinessSchema } from "../validator/business.validation";
 
 const router = Router();
@@ -41,7 +41,7 @@ router.use(authenticate);
  */
 router.post(
   "/",
-  validateUser(registerBusinessSchema),
+  validateBody(registerBusinessSchema),
   BusinessController.register,
 );
 
@@ -173,6 +173,11 @@ router.patch(
   "/admin/:businessId/reject",
   requireSuperAdmin,
   BusinessController.reject,
+);
+
+router.post(
+  "/:businessId/switch",
+  BusinessController.switchBusiness
 );
 
 export default router;

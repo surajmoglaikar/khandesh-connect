@@ -177,4 +177,44 @@ export class BusinessService {
       throw error;
     }
   }
+
+  static async switchBusiness(
+  userId: string,
+  businessId: string
+) {
+  const membership = await AppDataSource
+    .getRepository(BusinessMembership)
+    .createQueryBuilder("membership")
+    .innerJoinAndSelect(
+      "membership.business",
+      "business"
+    )
+    .where("membership.user_id = :userId", { userId })
+    .andWhere("membership.business_id = :businessId", {
+      businessId,
+    })
+    .andWhere("membership.is_active = true")
+    .getOne();
+
+  if (!membership) {
+    throw new Error("Business access denied");
+  }
+
+  if (
+    membership.business.status !== BusinessStatus.APPROVED
+  ) {
+    throw new Error("Business is not approved");
+  }
+
+  return {
+    message: "Business switched successfully",
+    activeBusiness: {
+      id: membership.business.id,
+      name: membership.business.name,
+      type: membership.business.type,
+      status: membership.business.status,
+      role: membership.role,
+    },
+  };
+}
 }

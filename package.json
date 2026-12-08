@@ -10,7 +10,8 @@
     "db:migrate:generate": "tsx ./node_modules/typeorm/cli.js migration:generate -d src/database/index.ts",
     "db:migrate": "tsx src/database/run-migrations.ts",
     "db:migrate:revert": "tsx ./node_modules/typeorm/cli.js migration:revert -d src/database/index.ts",
-    "db:migration:create": "tsx ./node_modules/typeorm/cli.js migration:create"
+    "db:migration:create": "tsx ./node_modules/typeorm/cli.js migration:create",
+    "seed:roles": "ts-node -r tsconfig-paths/register src/database/seeders/run-seeders.ts"
   },
   "keywords": [],
   "author": "",
@@ -39,17 +40,24 @@
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^7.2.1",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/winston": "^2.4.4",
     "copyfiles": "^2.4.1",
     "eslint": "^10.16.0",
+    "jest": "^30.5.2",
     "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.3"
   }
 }

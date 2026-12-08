@@ -12,6 +12,9 @@ import  authRoutes  from "./routes/auth.routes";
 import  businessRoutes  from "./routes/business.routes";
 import notificationRoutes from "./routes/notification.routes";
 import { globalRateLimiter } from "./middlewares/rateLimiter";
+import invitationRoutes from "./routes/invitation.routes";
+import memberRoutes from "./routes/member.routes";
+import businessSwitchRoutes from "./routes/business-switch.routes";
 const app = express();
 
 const allowedOrigins = (env.CORS_ORIGIN || "*")
@@ -52,6 +55,9 @@ app.use("/api", globalRateLimiter);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/business", businessRoutes);
 app.use("/api/v1/notification", notificationRoutes);
+app.use("/api/v1/business-invitation", invitationRoutes);
+app.use("/api/v1/business-member", memberRoutes);
+app.use("/api/v1/business-switch", businessSwitchRoutes);
 
 app.use(
     "/api-docs",

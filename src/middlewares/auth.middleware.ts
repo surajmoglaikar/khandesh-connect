@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { verifyAccessToken } from "../utils/jwt";
 import { AppDataSource } from "../database";
 import { User } from "../models/user.model";
+import { STATUS_CODE } from "../utils/error-handling";
 
 declare global {
   namespace Express {
@@ -23,7 +24,7 @@ export const authenticate = async (
     const authorization = req.headers.authorization;
 
     if (!authorization?.startsWith("Bearer ")) {
-      return res.status(401).json({
+      return res.status(STATUS_CODE.UNAUTHORIZED).json({
         message: "Authentication required",
       });
     }
@@ -32,7 +33,7 @@ export const authenticate = async (
     const payload = verifyAccessToken(token);
 
     if (payload.type !== "access") {
-      return res.status(401).json({
+      return res.status(STATUS_CODE.UNAUTHORIZED).json({
         message: "Invalid access token",
       });
     }
@@ -46,7 +47,7 @@ export const authenticate = async (
     });
 
     if (!user) {
-      return res.status(401).json({
+      return res.status(STATUS_CODE.UNAUTHORIZED).json({
         message: "User not found or inactive",
       });
     }
@@ -58,7 +59,7 @@ export const authenticate = async (
 
     next();
   } catch {
-    return res.status(401).json({
+    return res.status(STATUS_CODE.UNAUTHORIZED).json({
       message: "Invalid or expired access token",
     });
   }
@@ -70,7 +71,7 @@ export const requireSuperAdmin = (
   next: NextFunction
 ) => {
   if (!req.user?.isSuperAdmin) {
-    return res.status(403).json({
+    return res.status(STATUS_CODE.FORBIDDEN).json({
       message: "Super admin access required",
     });
   }

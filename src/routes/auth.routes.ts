@@ -8,7 +8,7 @@ import {
   refreshSchema,
 } from "../validator/auth.validation";
 import { authenticate } from "../middlewares/auth.middleware";
-import { validateUser } from "../middlewares/validate.middleware";
+import { validateBody } from "../middlewares/validate.middleware";
 import { loginRateLimiter, otpRateLimiter } from "../middlewares/rateLimiter";
 
 const router = Router();
@@ -46,7 +46,7 @@ const router = Router();
  *       500:
  *         description: Internal server error
  */
-router.post("/register", validateUser(registerSchema), AuthController.register);
+router.post("/register", validateBody(registerSchema), AuthController.register);
 
 /**
  * @swagger
@@ -81,7 +81,7 @@ router.post("/register", validateUser(registerSchema), AuthController.register);
 router.post(
   "/verify-otp",
   otpRateLimiter,
-  validateUser(verifyOtpSchema),
+  validateBody(verifyOtpSchema),
   AuthController.verifyOtp,
 );
 
@@ -121,7 +121,7 @@ router.post(
 router.post(
   "/resend-otp",
   otpRateLimiter,
-  validateUser(resendOtpSchema),
+  validateBody(resendOtpSchema),
   AuthController.resendOtp,
 );
 
@@ -158,7 +158,7 @@ router.post(
 router.post(
   "/login",
   loginRateLimiter,
-  validateUser(loginSchema),
+  validateBody(loginSchema),
   AuthController.login,
 );
 
@@ -190,7 +190,7 @@ router.post(
  */
 router.post(
   "/refresh-token",
-  validateUser(refreshSchema),
+  validateBody(refreshSchema),
   AuthController.refresh,
 );
 
@@ -220,7 +220,7 @@ router.post(
  *       500:
  *         description: Internal server error
  */
-router.post("/logout", validateUser(refreshSchema), AuthController.logout);
+router.post("/logout", validateBody(refreshSchema), AuthController.logout);
 
 /**
  * @swagger
