@@ -2,7 +2,13 @@ node_modules/
 dist/
 .env
 .env.*
-.env.example
 coverage/
 *.log
 sonar-project.properties
+.sonar_lock
+jest.config.js
+report-task.txt
+src/tests
+src/config/secrets/khandesh-connect-e0f53-firebase-adminsdk-fbsvc-217017587b.json
+Dockerfile
+.env.example

@@ -60,7 +60,7 @@ COPY --from=builder --chown=nodejs:nodejs /app/dist ./dist
 
 USER nodejs
 
-EXPOSE 4002
+EXPOSE 9000
 
 ENTRYPOINT ["dumb-init", "--"]
 
