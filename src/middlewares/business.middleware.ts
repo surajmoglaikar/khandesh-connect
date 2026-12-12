@@ -1,8 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { AppDataSource } from "../database";
 import {
-  BusinessMembership,
-  BusinessRole,
+  BusinessMembership
 } from "../models/business-membership.model";
 import { BusinessStatus } from "../models/business.model";
 import { STATUS_CODE } from "../utils/error-handling";

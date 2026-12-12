@@ -38,7 +38,7 @@ export class BusinessSwitchService {
         id: business.id,
         name: business.name,
         type: business.type,
-        role: membership.role,
+        role: membership.roleId,
       },
     };
   }

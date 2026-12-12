@@ -3,8 +3,7 @@ import { randomUUID } from "crypto";
 import { User } from "../models/user.model";
 import { Business, BusinessStatus } from "../models/business.model";
 import {
-  BusinessMembership,
-  BusinessRole,
+  BusinessMembership
 } from "../models/business-membership.model";
 import { message } from "../config/constant/messages";
 import logger from "../utils/logger";
@@ -49,7 +48,7 @@ export class BusinessService {
       const membership = manager.create(BusinessMembership, {
         user_id: userId,
         business_id: business.id,
-        role: BusinessRole.OWNER,
+        role_id: "OWNER",
         is_active: true,
       });
 
@@ -213,7 +212,7 @@ export class BusinessService {
       name: membership.business.name,
       type: membership.business.type,
       status: membership.business.status,
-      role: membership.role,
+      role: membership.roleId,
     },
   };
 }

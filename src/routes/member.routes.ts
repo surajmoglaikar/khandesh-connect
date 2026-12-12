@@ -2,7 +2,6 @@ import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware";
 import { requireBusinessAccess } from "../middlewares/business.middleware";
 import { validateBody } from "../middlewares/validate.middleware";
-import { BusinessRole } from "../models/business-membership.model";
 import { MemberController } from "../controller/member.controller";
 import { roleSchema } from "../validator/invitation.validation";
 import { requirePermission } from "../middlewares/permission.middleware";
@@ -41,7 +40,7 @@ router.get(
 
 /**
  * @swagger
- * /api/v1/businesses/{businessId}/members/{memberId}/role:
+ * /businesses/{businessId}/members/{memberId}/role:
  *   patch:
  *     summary: Update business member role
  *     description: >
@@ -107,7 +106,7 @@ router.patch(
 
 /**
  * @swagger
- * /api/v1/businesses/{businessId}/members/{memberId}/deactivate:
+ * /businesses/{businessId}/members/{memberId}/deactivate:
  *   patch:
  *     summary: Deactivate business member
  *     description: >
@@ -157,7 +156,7 @@ router.patch(
 
 /**
  * @swagger
- * /api/v1/businesses/{businessId}/members/{memberId}/activate:
+ * /businesses/{businessId}/members/{memberId}/activate:
  *   patch:
  *     summary: Activate business member
  *     description: >

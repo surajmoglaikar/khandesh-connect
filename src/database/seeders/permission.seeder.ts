@@ -2,7 +2,6 @@ import { DataSource, In, IsNull } from "typeorm";
 import { Role } from "../../models/user-role.model";
 import { Permission } from "../../models/permission.model";
 import { RolePermission } from "../../models/role-permission.model";
-import { BusinessRole } from "../../models/business-membership.model";
 
 const DEFAULT_PERMISSIONS = [
   { key: "customer.create", description: "Create customers" },
@@ -104,7 +103,7 @@ export class PermissionSeeder {
             permissionRepo.create({
               ...item,
               is_active: true,
-            })
+            }),
           );
         }
       }
@@ -118,57 +117,48 @@ export class PermissionSeeder {
       });
 
       const permissionMap = new Map(
-        permissions.map((permission) => [
-          permission.key,
-          permission,
-        ])
+        permissions.map((permission) => [permission.key, permission]),
       );
 
+      const roleCodes = ["OWNER", "MANAGER", "STAFF"];
       // 3. Load default system roles
       const roles = await roleRepo.find({
         where: {
-          code: In([
-            BusinessRole.OWNER,
-            BusinessRole.MANAGER,
-            BusinessRole.STAFF,
-          ]),
+          code: In(roleCodes),
           business_id: IsNull(),
           is_system: true,
+          is_active: true,
         },
       });
 
-      const roleMap = new Map(
-        roles.map((role) => [role.code, role])
-      );
+      const roleMap = new Map(roles.map((role) => [role.code, role]));
 
       const assignments: Record<string, string[]> = {
-        [BusinessRole.OWNER]: DEFAULT_PERMISSIONS.map(
-          (item) => item.key
-        ),
-        [BusinessRole.MANAGER]: MANAGER_PERMISSIONS,
-        [BusinessRole.STAFF]: STAFF_PERMISSIONS,
+        OWNER: DEFAULT_PERMISSIONS.map((item) => item.key),
+
+        MANAGER: MANAGER_PERMISSIONS,
+
+        STAFF: STAFF_PERMISSIONS,
       };
 
       // 4. Validate roles and permissions
       for (const roleCode of Object.keys(assignments)) {
-        if (!roleMap.has(roleCode as BusinessRole)) {
+        if (!roleMap.has(roleCode)) {
           throw new Error(
-            `Default role ${roleCode} not found. Run DefaultRoleSeeder first.`
+            `Default role ${roleCode} not found. Run DefaultRoleSeeder first.`,
           );
         }
       }
 
       // 5. Create missing role-permission mappings
       for (const [roleCode, permissionKeys] of Object.entries(assignments)) {
-        const role = roleMap.get(roleCode as BusinessRole)!;
+        const role = roleMap.get(roleCode)!;
 
         for (const permissionKey of permissionKeys) {
           const permission = permissionMap.get(permissionKey);
 
           if (!permission) {
-            throw new Error(
-              `Permission ${permissionKey} not found`
-            );
+            throw new Error(`Permission ${permissionKey} not found`);
           }
 
           const exists = await rolePermissionRepo.findOne({
@@ -183,15 +173,13 @@ export class PermissionSeeder {
               rolePermissionRepo.create({
                 role_id: role.id,
                 permission_id: permission.id,
-              })
+              }),
             );
           }
         }
       }
     });
 
-    console.log(
-      "Permissions and role mappings seeded successfully."
-    );
+    console.log("Permissions and role mappings seeded successfully.");
   }
 }

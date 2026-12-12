@@ -1,8 +1,6 @@
 import { Request, Response } from "express";
 import { InvitationService } from "../services/business-invitation.service";
-import { BusinessRole } from "../models/business-membership.model";
 import { STATUS_CODE } from "../utils/error-handling";
-
 export class InvitationController {
 
   static async invite(req: Request, res: Response) {
@@ -10,7 +8,7 @@ export class InvitationController {
       String(req.params.businessId),
       req.user!.userId,
       req.body.email,
-      req.body.role as BusinessRole
+      req.body.role
     );
 
     return res.status(STATUS_CODE.OK).json(result);

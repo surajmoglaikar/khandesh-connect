@@ -1,21 +1,20 @@
 import { DataSource, IsNull } from "typeorm";
 import { Role } from "../../models/user-role.model";
-import { BusinessRole } from "../../models/business-membership.model";
 
 const DEFAULT_ROLES = [
   {
     name: "Owner",
-    code: BusinessRole.OWNER,
+    code: "OWNER",
     description: "Full access to business resources",
   },
   {
     name: "Manager",
-    code: BusinessRole.MANAGER,
+    code: "MANAGER",
     description: "Manage business operations and employees",
   },
   {
     name: "Staff",
-    code: BusinessRole.STAFF,
+    code: "STAFF",
     description: "Limited access to assigned business operations",
   },
 ];

@@ -1,17 +1,24 @@
 import crypto from "crypto";
-import { BusinessMembership, BusinessRole } from "../models/business-membership.model";
+import { IsNull } from "typeorm";
 import { AppDataSource } from "../database";
+import { BusinessMembership } from "../models/business-membership.model";
 import { Business, BusinessStatus } from "../models/business.model";
 import { User } from "../models/user.model";
 import { BusinessInvitation } from "../models/business-invitation.model";
+import { Role } from "../models/user-role.model";
+
 import { sendBusinessInvitationEmail } from "./email.service";
-import { env } from "process";
-import { IsNull } from "typeorm";
 import { message } from "../config/constant/messages";
 
 const hashToken = (token: string): string => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
+
+const ROLE_CODES = {
+  OWNER: "OWNER",
+  MANAGER: "MANAGER",
+  STAFF: "STAFF",
+} as const;
 
 export class InvitationService {
 
@@ -20,13 +27,18 @@ export class InvitationService {
     businessId: string,
     invitedBy: string,
     emailInput: string,
-    role: BusinessRole
+    roleCode: string
   ) {
-    if (![BusinessRole.MANAGER, BusinessRole.STAFF].includes(role)) {
+    if (
+      !roleCode ||
+      ![ROLE_CODES.MANAGER, ROLE_CODES.STAFF].includes(
+        roleCode as "MANAGER" | "STAFF"
+      )
+    ) {
       throw new Error(message.errors.invalidInvitationRole);
     }
 
-    const email = emailInput.trim().toLowerCase();
+    const email = emailInput?.trim().toLowerCase();
 
     if (!email) {
       throw new Error(message.errors.emailRequired);
@@ -38,8 +50,9 @@ export class InvitationService {
       AppDataSource.getRepository(BusinessMembership);
     const invitationRepo =
       AppDataSource.getRepository(BusinessInvitation);
+    const roleRepo = AppDataSource.getRepository(Role);
 
-    // Check business
+    // 1. Verify business
     const business = await businessRepo.findOne({
       where: {
         id: businessId,
@@ -51,39 +64,58 @@ export class InvitationService {
       throw new Error(message.errors.businessUnavailable);
     }
 
-    // Verify inviter's actual membership and role.
-    // Never trust inviterRole received from the frontend.
+    // 2. Verify inviter membership and assigned role
     const inviterMembership = await membershipRepo.findOne({
       where: {
         business_id: businessId,
         user_id: invitedBy,
         is_active: true,
       },
+      relations: {
+        assignedRole: true,
+      },
     });
 
+    if (!inviterMembership?.assignedRole?.is_active) {
+      throw new Error(message.errors.memberNotAllowed);
+    }
+
+    const inviterRoleCode = inviterMembership.assignedRole.code;
+
     if (
-      !inviterMembership ||
       ![
-        BusinessRole.OWNER,
-        BusinessRole.MANAGER,
-      ].includes(inviterMembership.role)
+        ROLE_CODES.OWNER,
+        ROLE_CODES.MANAGER,
+      ].includes(inviterRoleCode as "OWNER" | "MANAGER")
     ) {
       throw new Error(message.errors.memberNotAllowed);
     }
 
-    // Manager can invite STAFF only
+    // 3. Manager can invite STAFF only
     if (
-      inviterMembership.role === BusinessRole.MANAGER &&
-      role !== BusinessRole.STAFF
+      inviterRoleCode === ROLE_CODES.MANAGER &&
+      roleCode !== ROLE_CODES.STAFF
     ) {
       throw new Error(message.errors.managers);
     }
 
-    // Check existing user
-    const existingUser = await userRepo.findOne({
+    // 4. Resolve role from database
+    const assignedRole = await roleRepo.findOne({
       where: {
-        email,
+        code: roleCode,
+        business_id: IsNull(),
+        is_system: true,
+        is_active: true,
       },
+    });
+
+    if (!assignedRole) {
+      throw new Error("Requested role is not available");
+    }
+
+    // 5. Check existing user
+    const existingUser = await userRepo.findOne({
+      where: { email },
     });
 
     if (existingUser) {
@@ -97,12 +129,9 @@ export class InvitationService {
       if (membership?.is_active) {
         throw new Error(message.errors.alreadyMember);
       }
-
-      // Inactive membership can be reactivated
-      // when the invitation is accepted.
     }
 
-    // Check pending invitation
+    // 6. Check pending invitation
     const existingInvitation = await invitationRepo.findOne({
       where: {
         business_id: businessId,
@@ -125,13 +154,13 @@ export class InvitationService {
       await invitationRepo.save(existingInvitation);
     }
 
-    // Generate secure token
+    // 7. Generate secure token
     const rawToken = crypto.randomBytes(32).toString("hex");
 
     const invitation = invitationRepo.create({
       business_id: businessId,
       email,
-      role,
+      role_id: assignedRole.id,
       invited_by: invitedBy,
       token_hash: hashToken(rawToken),
       expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000),
@@ -139,7 +168,10 @@ export class InvitationService {
 
     await invitationRepo.save(invitation);
 
-    if (!env.FRONTEND_URL) {
+    // 8. Validate frontend URL
+    const frontendUrl = process.env.FRONTEND_URL;
+
+    if (!frontendUrl) {
       invitation.revoked_at = new Date();
       await invitationRepo.save(invitation);
 
@@ -147,15 +179,16 @@ export class InvitationService {
     }
 
     const invitationUrl =
-      `${env.FRONTEND_URL.replace(/\/$/, "")}/accept-invitation?token=${encodeURIComponent(rawToken)}`;
+      `${frontendUrl.replace(/\/$/, "")}/accept-invitation?token=${encodeURIComponent(rawToken)}`;
 
+    // 9. Send invitation email
     try {
       await sendBusinessInvitationEmail(
         email,
         business.name,
         invitationUrl
       );
-    } catch (error) {
+    } catch {
       invitation.revoked_at = new Date();
       await invitationRepo.save(invitation);
 
@@ -165,11 +198,11 @@ export class InvitationService {
     return {
       message: "Invitation sent successfully",
       email,
-      role,
+      role: assignedRole.code,
+      role_id: assignedRole.id,
       expires_at: invitation.expires_at,
     };
   }
-
 
   // ACCEPT INVITATION
   static async accept(
@@ -183,7 +216,6 @@ export class InvitationService {
     const tokenHash = hashToken(rawToken);
 
     return AppDataSource.transaction(async (manager) => {
-
       const invitationRepo =
         manager.getRepository(BusinessInvitation);
 
@@ -195,7 +227,9 @@ export class InvitationService {
       const businessRepo =
         manager.getRepository(Business);
 
-      // Find and lock invitation
+      const roleRepo = manager.getRepository(Role);
+
+      // 1. Find and lock invitation
       const invitation = await invitationRepo
         .createQueryBuilder("invitation")
         .where("invitation.token_hash = :tokenHash", {
@@ -213,7 +247,7 @@ export class InvitationService {
         throw new Error("Invitation is invalid or expired");
       }
 
-      // Verify user
+      // 2. Verify user
       const user = await userRepo.findOne({
         where: {
           id: userId,
@@ -226,15 +260,17 @@ export class InvitationService {
         throw new Error("Active verified user account is required");
       }
 
-      // Verify invitation email
+      // 3. Verify invitation email
       if (
-        user.email.toLowerCase() !==
-        invitation.email.toLowerCase()
+        user.email.trim().toLowerCase() !==
+        invitation.email.trim().toLowerCase()
       ) {
-        throw new Error("Invitation email does not match your account");
+        throw new Error(
+          "Invitation email does not match your account"
+        );
       }
 
-      // Verify business
+      // 4. Verify business
       const business = await businessRepo.findOne({
         where: {
           id: invitation.business_id,
@@ -246,7 +282,34 @@ export class InvitationService {
         throw new Error("Business is not available");
       }
 
-      // Check existing membership with lock
+      // 5. Verify assigned role still exists and is active
+      const assignedRole = await roleRepo.findOne({
+        where: {
+          id: invitation.role_id,
+          is_active: true,
+        },
+      });
+
+      if (
+        !assignedRole ||
+        (
+          !assignedRole.is_system &&
+          assignedRole.business_id !== invitation.business_id
+        )
+      ) {
+        throw new Error("Invitation role is no longer available");
+      }
+
+      if (
+        ![ROLE_CODES.MANAGER, ROLE_CODES.STAFF].includes(
+          assignedRole.code as "MANAGER" | "STAFF"
+        ) &&
+        assignedRole.is_system
+      ) {
+        throw new Error("Invalid invitation role");
+      }
+
+      // 6. Find existing membership with lock
       let membership = await membershipRepo
         .createQueryBuilder("membership")
         .where("membership.business_id = :businessId", {
@@ -260,25 +323,27 @@ export class InvitationService {
 
       if (membership) {
         if (membership.is_active) {
-          throw new Error("You are already a member of this business");
+          throw new Error(
+            "You are already a member of this business"
+          );
         }
 
         // Reactivate inactive membership
         membership.is_active = true;
-        membership.role = invitation.role;
+        membership.roleId = assignedRole.id;
 
       } else {
         membership = membershipRepo.create({
           business_id: invitation.business_id,
           user_id: userId,
-          role: invitation.role,
+          roleId: assignedRole.id,
           is_active: true,
         });
       }
 
       await membershipRepo.save(membership);
 
-      // Mark invitation accepted
+      // 7. Mark invitation accepted
       invitation.accepted_at = new Date();
 
       await invitationRepo.save(invitation);
@@ -286,7 +351,8 @@ export class InvitationService {
       return {
         message: "Invitation accepted successfully",
         business_id: invitation.business_id,
-        role: invitation.role,
+        role: assignedRole.code,
+        role_id: assignedRole.id,
       };
     });
   }

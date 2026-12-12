@@ -10,12 +10,7 @@ import {
 
 import { User } from "./user.model";
 import { Business } from "./business.model";
-
-export enum BusinessRole {
-  OWNER = "OWNER",
-  MANAGER = "MANAGER",
-  STAFF = "STAFF",
-}
+import { Role } from "./user-role.model";
 
 @Entity("business_memberships")
 @Unique(["business_id", "user_id"])
@@ -29,12 +24,14 @@ export class BusinessMembership {
   @Column({ type: "uuid" })
   user_id!: string;
 
-  @Column({
-    type: "enum",
-    enum: BusinessRole,
-    default: BusinessRole.STAFF,
+  @Column({ name: "role_id", type: "uuid" })
+  roleId!: string;
+
+  @ManyToOne(() => Role, {
+    nullable: false,
   })
-  role!: BusinessRole;
+  @JoinColumn({ name: "role_id" })
+  assignedRole!: Role;
 
   @Column({ type: "boolean", default: true })
   is_active!: boolean;

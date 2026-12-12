@@ -4,9 +4,10 @@ import {
   Column,
   CreateDateColumn,
   Index,
+  ManyToOne,
+  JoinColumn,
 } from "typeorm";
-
-import { BusinessRole } from "./business-membership.model";
+import { Role } from "./user-role.model";
 
 @Entity("business_invitations")
 @Index("idx_business_invitation_business_email", ["business_id", "email"])
@@ -20,11 +21,14 @@ export class BusinessInvitation {
   @Column({ type: "varchar", length: 255 })
   email!: string;
 
-  @Column({
-    type: "enum",
-    enum: BusinessRole,
+  @Column({ name: "role_id", type: "uuid" })
+  role_id!: string;
+
+  @ManyToOne(() => Role, {
+    nullable: false,
   })
-  role!: BusinessRole;
+  @JoinColumn({ name: "role_id" })
+  role!: Role;
 
   @Column({ type: "uuid" })
   invited_by!: string;

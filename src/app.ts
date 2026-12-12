@@ -19,6 +19,8 @@ import businessOperatingHoursRoutes from "./routes/business-operating-hours.rout
 import businessMediaRoutes from "./routes/business-media.routes";
 import businessAvailabilityRoutes from "./routes/business-availability.routes";
 import hotelConfigurationRoutes from "./routes/hotel-configuration.routes";
+import restaurantTableRoutes from "./routes/restaurant-table.routes";
+import menuCategoryRoutes from "./routes/menu-category.routes";
 const app = express();
 
 const allowedOrigins = (env.CORS_ORIGIN || "*")
@@ -63,10 +65,12 @@ app.use("/api/v1/business-invitation", invitationRoutes);
 app.use("/api/v1/business-member", memberRoutes);
 app.use("/api/v1/business-switch", businessSwitchRoutes);
 app.use("/api/v1/business-profile", businessProfileRoutes);
-app.use("/business-operating", businessOperatingHoursRoutes);
-app.use("/business-media", businessMediaRoutes);
-app.use("/business-availability", businessAvailabilityRoutes);
-app.use("/hotels", hotelConfigurationRoutes);
+app.use("/api/v1/business-operating", businessOperatingHoursRoutes);
+app.use("/api/v1/business-media", businessMediaRoutes);
+app.use("/api/v1/business-availability", businessAvailabilityRoutes);
+app.use("/api/v1/hotels", hotelConfigurationRoutes);
+app.use("/api/v1/tables", restaurantTableRoutes);
+app.use("/api/v1/menu-categories", menuCategoryRoutes);
 
 app.use(
     "/api-docs",

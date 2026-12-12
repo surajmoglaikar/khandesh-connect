@@ -61,7 +61,7 @@ router.get(
 
 /**
  * @swagger
- * /business/:businessId/profile:
+ * /business-profile/:businessId/profile:
  *   patch:
  *     summary: Update business profile
  *     description: Update business profile details. Requires authenticated access and business.update permission.

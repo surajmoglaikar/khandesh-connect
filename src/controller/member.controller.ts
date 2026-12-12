@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import { MemberService } from "../services/member.service";
-import { BusinessRole } from "../models/business-membership.model";
 
 export class MemberController {
 
@@ -18,7 +17,7 @@ export class MemberController {
       String(req.params.memberId),
       req.user!.userId,
       res.locals.membership.role,
-      req.body.role as BusinessRole
+      req.body.role
     );
 
     return res.json(result);

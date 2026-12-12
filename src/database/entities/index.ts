@@ -13,6 +13,7 @@ import { BusinessProfile } from "../../models/business-profile.model";
 import { BusinessOperatingHours } from "../../models/business-operating-hours.model";
 import { HotelConfiguration } from "../../models/hotel-configuration.model";
 import { RestaurantTable } from "../../models/restaurant-table.model";
+import { MenuCategory } from "../../models/menu-category.model";
 
 export const entities = {
   User,
@@ -29,5 +30,6 @@ export const entities = {
   BusinessProfile,
   BusinessOperatingHours,
   HotelConfiguration,
-  RestaurantTable
+  RestaurantTable,
+  MenuCategory
 };
