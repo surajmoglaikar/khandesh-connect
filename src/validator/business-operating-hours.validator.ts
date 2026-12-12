@@ -16,7 +16,7 @@ const shiftSchema = z
     if (shift.is_closed) {
       if (shift.opening_time || shift.closing_time) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           message: "Closed shifts cannot have opening or closing times",
         });
       }
@@ -25,7 +25,7 @@ const shiftSchema = z
 
     if (!shift.opening_time || !shift.closing_time) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Opening and closing times are required",
       });
       return;
@@ -33,7 +33,7 @@ const shiftSchema = z
 
     if (shift.opening_time === shift.closing_time) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Opening and closing times cannot be identical",
       });
     }
@@ -56,7 +56,7 @@ export const weeklyScheduleSchema = z
 
     if (new Set(days).size !== 7) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: "Each day of the week must appear exactly once",
       });
     }
@@ -67,7 +67,7 @@ export const weeklyScheduleSchema = z
 
       if (closed && shifts.length > 1) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["schedule", dayIndex, "shifts"],
           message: "A closed day cannot contain multiple shifts",
         });
@@ -82,7 +82,7 @@ export const weeklyScheduleSchema = z
       for (let i = 1; i < openShifts.length; i++) {
         if (openShifts[i - 1].closing_time! > openShifts[i].opening_time!) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["schedule", dayIndex, "shifts"],
             message: "Operating shifts cannot overlap",
           });

@@ -17,7 +17,7 @@ export const updateBusinessProfileSchema = z.object({
     .regex(/^[0-9+()\-\s]{7,10}$/)
     .nullable()
     .optional(),
-  website: z.string().trim().url().max(255).nullable().optional(),
+  website: z.url().max(255).nullable().optional(),
   address_line1: optionalText(255),
   address_line2: optionalText(255),
   landmark: optionalText(150),

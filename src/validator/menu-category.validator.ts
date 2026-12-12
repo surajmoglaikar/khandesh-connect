@@ -25,7 +25,7 @@ export const updateMenuCategoryStatusSchema = z.object({
 export const reorderMenuCategoriesSchema = z.object({
   categories: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: z.uuid(),
       displayOrder: z.number().int().min(0),
     })
   ).min(1),
@@ -34,7 +34,7 @@ export const reorderMenuCategoriesSchema = z.object({
 export const listMenuCategoriesQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  categoryType: z.nativeEnum(MenuCategoryType).optional(),
+  categoryType: z.enum(MenuCategoryType).optional(),
   isActive: z.enum(["true", "false"]).optional(),
   search: z.string().trim().max(100).optional(),
 });

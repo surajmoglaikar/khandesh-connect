@@ -30,6 +30,6 @@ export const changeRestaurantTableStatusSchema = z.object({
 export const listRestaurantTablesSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  status: z.nativeEnum(RestaurantTableStatus).optional(),
+  status: z.enum(RestaurantTableStatus).optional(),
   section: z.string().trim().max(100).optional(),
 }).strict();

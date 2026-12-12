@@ -2,7 +2,7 @@ import { z } from "zod";
 import { BusinessAvailability } from "../models/business.model";
 
 export const updateAvailabilitySchema = z.object({
-  availability: z.nativeEnum(BusinessAvailability),
+  availability: z.enum(BusinessAvailability),
 
   availability_reason: z
     .string()
@@ -12,7 +12,7 @@ export const updateAvailabilitySchema = z.object({
     .optional(),
 
   availability_until: z
-    .string()
+    .iso
     .datetime({ offset: true })
     .nullable()
     .optional(),
@@ -22,7 +22,7 @@ export const updateAvailabilitySchema = z.object({
     new Date(data.availability_until).getTime() <= Date.now()
   ) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["availability_until"],
       message: "Availability end time must be in the future",
     });
@@ -33,7 +33,7 @@ export const updateAvailabilitySchema = z.object({
     data.availability_until
   ) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["availability_until"],
       message: "OPEN availability cannot have an expiry time",
     });
